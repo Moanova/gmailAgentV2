@@ -35,3 +35,33 @@ Aucun. Note environnement sandbox : `libGL.so.1` absent (pas de droits root pour
 ### État en fin de séance
 
 Pré-requis en place, committés sur `dev` et poussés sur `origin/dev` (`d0b508d`, push direct sans PR, sur demande explicite de l'utilisateur). Reste à initialiser : `src/`, `tests/`, `docs/`, `.github/workflows/ci.yml` (décrits dans AGENTS.md, phases suivantes).
+
+---
+
+## Séance du 27/11/2026 (2) — conception v2
+
+### Contexte
+
+Base de conception retenue par l'utilisateur : `docs/design/conception-studio-apps.md` du dépôt v1 `gmailAgent` (D63 v1). La partie suppression des messages (transfert `TRASH` T+24h, D47 v1) est retirée du périmètre v2.
+
+### Actions réalisées
+
+- `docs/design/conception.md` rédigé : v2 = pipeline de tri hébergé 24/7 sur Mistral Studio (Apps : API Python + Postgres + agents + workflows, déploiement par commit via Mistral CLI, triggers/webhooks, connecteur Gmail, Secrets Manager, tracing) + UI Qt locale de supervision ; run de tri unique à 2 agents (spam, classification), étapes 1–6 ; invariants C1–C6, dry-run (règle E), allow-list d'outils, périmètre de requête imposé (D54 v1) re-portés ; **aucune suppression** (plus de `TRASH`, plus de run T+24h). Mention explicite : la note pourra être revue/amendée en phase 1 du plan macro ; points ouverts listés (dédoublonnage étape 5, périmètre UI locale, dépendances).
+- `docs/design/workflow.md` rédigé : schéma Mermaid du run de tri avec phases agentiques (bleu) / programmatiques (vert) et les trois environnements — Mistral Studio (orchestration, agents, validations, Postgres), serveur Gmail via connecteur (lectures + écritures de libellés uniquement), environnement local (UI Qt de supervision, aucune écriture Gmail directe) — plus mécanismes transverses (reprise, retry, anti-boucle, dry-run, périmètre de requête).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Base de conception v2 = `conception-studio-apps.md` du dépôt v1 (D63 v1) | Instruction explicite de l'utilisateur ; document conservé à cet effet en v1 |
+| D2 | Suppression des messages (TRASH T+24h) hors périmètre v2 | Instruction explicite de l'utilisateur ; le pipeline v2 n'a plus aucune écriture de suppression |
+| D3 | Note de conception marquée « revue en phase 1 » | Instruction explicite ; la conception reste itérable au démarrage du projet |
+| D4 | Workflow documenté à 3 environnements (Studio / serveur Gmail / local) | Requête explicite ; reflète l'architecture hébergée + UI Qt locale prévue par AGENTS.md v2 |
+
+### Blocages
+
+Aucun. Pas de validateur Mermaid dans le bac à sable — le schéma reprend la syntaxe éprouvée du `workflow.md` v1 (mêmes formes/classes), à valider au rendu sur poste de travail.
+
+### État en fin de séance
+
+Livrables de conception committés localement sur `dev` (push non demandé pour ce commit). Reste à créer : `docs/projet/plan-macro.md` + `kanban.md`, `src/`, `tests/`, `.github/workflows/ci.yml`.
