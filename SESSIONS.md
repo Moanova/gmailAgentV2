@@ -64,4 +64,4 @@ Aucun. Pas de validateur Mermaid dans le bac à sable — le schéma reprend la 
 
 ### État en fin de séance
 
-Livrables de conception committés localement sur `dev` (push non demandé pour ce commit). Reste à créer : `docs/projet/plan-macro.md` + `kanban.md`, `src/`, `tests/`, `.github/workflows/ci.yml`.
+Livrables de conception committés sur `dev` et poussés sur `origin/dev` en fin de séance (push direct sans PR, sur demande explicite de l'utilisateur). Fin de séance du 27/11/2026. Reste à créer : `docs/projet/plan-macro.md` + `kanban.md`, `src/`, `tests/`, `.github/workflows/ci.yml`.
