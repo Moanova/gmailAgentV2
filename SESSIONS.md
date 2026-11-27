@@ -34,4 +34,4 @@ Aucun. Note environnement sandbox : `libGL.so.1` absent (pas de droits root pour
 
 ### État en fin de séance
 
-Pré-requis en place et committés localement sur `dev` (pas de push, sur instruction). Reste à initialiser : `src/`, `tests/`, `docs/`, `.github/workflows/ci.yml` (décrits dans AGENTS.md, phases suivantes).
+Pré-requis en place, committés sur `dev` et poussés sur `origin/dev` (`d0b508d`, push direct sans PR, sur demande explicite de l'utilisateur). Reste à initialiser : `src/`, `tests/`, `docs/`, `.github/workflows/ci.yml` (décrits dans AGENTS.md, phases suivantes).
