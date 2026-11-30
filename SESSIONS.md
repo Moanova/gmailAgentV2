@@ -205,4 +205,5 @@ redaction client-side effective sur nos spans en phase 1).
 
 ### État en fin de séance
 
-Modifications committées localement sur `dev` (pas de push sans demande explicite).
+Modifications committées sur `dev` puis **poussées sur `origin/dev` sur demande explicite de
+l'utilisateur** (`173211e`, `d57c83f`) pour revue des documents.
