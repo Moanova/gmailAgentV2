@@ -79,10 +79,17 @@ PowerShell de `mistral.ai/cli` (le `curl|bash` des docs est macOS/Linux), bun re
 (`powershell -c "irm bun.sh/install.ps1|iex"` ou `MISTRAL_INSTALL_BUN=1`) ; `mistral login` (SSO
 navigateur, même compte que l'UI Studio ; contexte par défaut OK) ; créer une clé API de
 **service account** (recommandé par la gouvernance) pour les workloads, stockée dans le Secrets
-Manager (expiration/rotation différées possibles). **Docker non obligatoire** (voir TSK06).
-Partie réalisée côté utilisateur/admin. Confirmé le 30/11/2026 : compte pro personnel (Apps,
-agents managés, Secrets Manager OK), 1 org + workspace par défaut, rôles admin+développeur,
-clé service account créée et dans le Secrets Manager, Python 3.14 OK.
+Manager (expiration/rotation différées possibles ; valeur jamais copiée hors Secrets Manager).
+**Docker non obligatoire** (voir TSK06).
+**Environnement de développement = Vibe Code Web (bac à sable agent), pas le poste utilisateur** :
+le bac à sable embarque déjà Mistral CLI v0.18.1, bun 1.4.0, git, uv, Docker 26, et un accès
+Studio direct via les outils MCP (`mistral_mcp_*`). Le CLI du bac à sable n'est pas en SSO
+(`mistral login` = navigateur) : le déploiement s'y fait **par clé API** (clé service account,
+jamais affichée). Le poste utilisateur (Windows 11) n'a besoin que d'un **navigateur** (UI
+Studio, GitHub, consentement du connecteur Gmail) — git local optionnel pour revue.
+Confirmé le 30/11/2026 : compte pro personnel (Apps, agents managés, Secrets Manager OK), 1 org +
+workspace par défaut, rôles admin+développeur, clé service account créée et dans le Secrets
+Manager.
 Dépend de : —
 
 ## TSK02 — Phase 1 : Scaffolding de l'app
@@ -114,9 +121,10 @@ Dépend de : #TSK02
 `uv sync --no-install-project`, `mistral login`, `mistral dev`, `mistral deploy`).
 **Docker facultatif** : sans Docker, `mistral dev` démarre sans BDD locale (alternative :
 `DATABASE_URL` vers une Postgres externe) ; `mistral deploy` ne requiert **pas** Docker local
-(build des Dockerfiles du commit poussé sur Mistral Cloud). Option B : Docker Desktop sur
-Windows 11 (WSL2 via `wsl --install`, virtualisation BIOS, ~4 Go RAM, gratuit perso). Itération
-possible aussi sans `mistral dev`, par commit+push+`mistral deploy`.
+(build des Dockerfiles du commit poussé sur Mistral Cloud). Le développement se faisant dans
+Vibe Code Web (bac à sable outillé : CLI/bun/git/uv/Docker présents), `mistral dev` local y est
+optionnel — itération privilégiée par commit+push+`mistral deploy` (les Dockerfiles du commit
+sont buildés sur Mistral Cloud). Le poste utilisateur n'a besoin d'aucun outil local.
 Dépend de : #TSK02, #TSK04
 
 ## TSK07 — Phase 1 : Alignement AGENTS.md / pyproject avec D1

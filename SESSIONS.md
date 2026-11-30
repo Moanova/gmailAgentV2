@@ -369,3 +369,43 @@ Aucun nouveau (B1/B2 levés précédemment ; B3–B6 inchangés).
 ### État en fin de séance
 
 Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur).
+
+---
+
+## Séance du 30/11/2026 (7) — périmètre : développement réalisé dans Vibe Code Web
+
+### Contexte
+
+L'utilisateur demande si Docker et le Mistral CLI sont nécessaires sur son poste Windows 11,
+sachant que le développement sera fait dans Vibe Code Web.
+
+### Réponse actée
+
+- **Non, rien à installer sur le poste utilisateur.** L'environnement de développement est le bac
+  à sable Vibe Code Web, qui embarque déjà : Mistral CLI v0.18.1, bun 1.4.0, git 2.47.3, uv
+  0.11.16, Docker 26.1.5 — plus un accès direct au Studio de l'utilisateur via les outils MCP
+  `mistral_mcp_*` (apps, déploiements, workflows, connecteurs, secrets, logs, exécutions).
+- Le CLI du bac à sable n'est pas connecté en SSO (`mistral login` ouvre un navigateur —
+  impossible ici ; `mistral context show` → « Not signed in ») : le déploiement s'y fera **par
+  clé API** (voie « Deploy with an API key » de la doc). La clé de service account reste dans le
+  Secrets Manager ; sa valeur n'est jamais copiée, affichée ni loguée.
+- **Poste utilisateur = navigateur uniquement** : UI Studio (app, exécutions, traces, secrets),
+  GitHub (revue docs/PR), consentement du connecteur Gmail (dans Studio, phase 4). Git local
+  optionnel pour revue du code.
+- **Docker** : présent dans le bac à sable mais vraisemblablement inutile (`mistral deploy` build
+  les Dockerfiles du commit poussé sur Mistral Cloud ; itération par commit+push+deploy plutôt
+  que `mistral dev` local).
+
+### Actions réalisées
+
+- `docs/projet/kanban.md` : TSK01 (outillage exécuté dans le bac à sable Vibe Code Web ; poste
+  utilisateur = navigateur ; déploiement par clé API) et TSK06 (`mistral dev` optionnel)
+  précisés.
+
+### Blocages
+
+Aucun nouveau.
+
+### État en fin de séance
+
+Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur).
