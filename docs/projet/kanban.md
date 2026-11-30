@@ -1,0 +1,193 @@
+# Projet gmailAgentV2
+
+Ce document suit l'avancement des tâches de l'implémentation de **gmailAgent v2** (app hébergée
+sur Mistral Studio, voir [plan-macro.md](plan-macro.md)). Il est organisé en **5 colonnes** :
+- **À faire** : tâches non commencées.
+- **En cours** : tâches en cours d'implémentation.
+- **En revue** : tâches implémentées + testées, en attente de validation utilisateur.
+- **Terminé** : tâches validées par l'utilisateur.
+- **Annulé** : tâches abandonnées.
+
+## Structure du kanban
+
+- **Tableau** : colonnes en id uniquement — chaque cellule ne contient que l'identifiant
+  (`TSKnn`) ; le nom et le résumé de la tâche figurent en « Description des tâches » ci-dessous.
+- **Description des tâches** : entrées triées par ordre numérique d'identifiant ; chaque entrée =
+  id, nom, résumé, et dépendances déclarées **uniquement sur la tâche dépendante**
+  (`Dépend de : #TSKnn`).
+- **Fiche de tâche** : le détail (analyse, décisions, journal, historique et date de passage en
+  Terminé) est consigné **uniquement** dans `docs/projet/tasks/TSKnn_*.md`, créée au passage en
+  En cours.
+- Une tâche ne passe en **En cours** que si ses dépendances sont en **En revue** ou **Terminé**.
+- **Terminé** = validée par l'utilisateur (tests exécutés + revue).
+
+---
+
+# Tableau du kanban
+
+## À faire
+TSK01
+TSK02
+TSK03
+TSK04
+TSK05
+TSK06
+TSK07
+TSK08
+TSK09
+TSK10
+TSK11
+TSK12
+TSK13
+TSK14
+TSK15
+TSK16
+TSK17
+TSK18
+TSK19
+TSK20
+TSK21
+TSK22
+TSK23
+TSK24
+
+## En cours
+
+## En revue
+
+## Terminé
+
+## Annulé
+
+---
+
+# Description des tâches
+
+Les identifiants TSKnn renvoient aux phases du [plan macro](plan-macro.md).
+
+## TSK01 — Phase 1 : Scaffolding de l'app Studio
+`mistral init --preset app` (web `tanstack-start`, API FastAPI, Postgres, worker workflows,
+capability `observability`), `mistral.json` + Dockerfiles des modules committés, dépôt GitHub,
+premier `mistral deploy` manuel, secrets renseignés dans l'onglet Secrets de l'app (par module).
+Dépend de : —
+
+## TSK02 — Phase 1 : CI GitHub Actions
+`.github/workflows/ci.yml` : `uv venv` + `uv sync --no-install-project --locked`, `compileall -q`,
+`pyflakes`, `pytest` (déclenchée sur push/PR vers `main` + `workflow_dispatch`).
+Dépend de : #TSK01
+
+## TSK03 — Phase 1 : Environnement de développement local documenté
+README §Installation : `uv venv` / `uv sync --no-install-project`, `mistral login`, `mistral dev`,
+vérification du déploiement.
+Dépend de : #TSK01
+
+## TSK04 — Phase 2 : Modèles Pydantic et enveloppe
+Modèles (`MessageClasse`, `SyntheseEtape`, `RapportFinal`, `ResumeRun`) + enveloppe `meta`
+(`run_id`, `etape`, `agent`, `timestamp`) ; sérialisation JSON alimentant checkpoints et rapport.
+Dépend de : #TSK01
+
+## TSK05 — Phase 2 : Schémas JSON stricts dynamiques
+Schémas `strict: true` des agents spam et classification, `enum` construits dynamiquement depuis
+le registre de libellés (jamais de nom physique en dur).
+Dépend de : #TSK04
+
+## TSK06 — Phase 2 : Validation C1–C6 + empreintes + TU
+`collecter_ids_reels`, `valider_synthese` (C1–C6 selon
+[validation.md](../architecture/validation.md)), `extraire_json`, normalisation NFC + empreintes
+SHA-256, recalcul C6 depuis lecture réelle ; tests unitaires.
+Dépend de : #TSK04, #TSK05
+
+## TSK07 — Phase 3 : Schéma Postgres + seed
+Tables `libelles`, `settings`, `config_history`, `runs`, `checkpoints`, `rapports`, `metriques` ;
+migrations ; seed initial depuis `config/labels.yaml` / `config/settings.yaml` embarqués (D2, D13).
+Dépend de : #TSK01
+
+## TSK08 — Phase 3 : Résolution runtime des libellés
+Clé logique → `labelId` via `list_labels` (cache par run, création si absent), normalisation NFC
+à la lecture (D6).
+Dépend de : #TSK07, #TSK10
+
+## TSK09 — Phase 3 : API/UI admin de configuration
+Édition des libellés et settings avec historique (`config_history`), endpoint de migration de
+libellés (équivalent `migrate-labels` v1), rétention de purge paramétrable (D13, D14) ; protégé
+par l'auth plateforme.
+Dépend de : #TSK07, #TSK08
+
+## TSK10 — Phase 4 : Connecteur Gmail
+Enregistrement du connecteur Gmail dans Studio (consentement délégué au connecteur), secrets
+restants dans le Secrets Manager.
+Dépend de : #TSK01
+
+## TSK11 — Phase 4 : Couche outils côté worker
+Allow-list (`search_threads`, `get_thread`, `get_message`, `label_message`, `list_labels`),
+substitution de la requête `search_threads` (D54), dry-run journalisé (règle E), plafonds
+anti-boucle, cache `list_labels` par run ; tests avec mocks.
+Dépend de : #TSK10
+
+## TSK12 — Phase 5 : Définitions des agents managés
+Prompts versionnés dans le dépôt + sortie structurée strict + enums dynamiques pour les agents
+spam et classification ; `agents deploy` (D4).
+Dépend de : #TSK05, #TSK10
+
+## TSK13 — Phase 5 : Intégration des agents dans le worker
+Appels agents depuis le workflow (sessions one-shot par run + cancel en fin de run), retry 3
+tentatives backoff exponentiel + jitter (base 2 s) sur 429/5xx ; tests mockés.
+Dépend de : #TSK11, #TSK12
+
+## TSK14 — Phase 6 : Workflow du run de tri (étapes 0–6)
+Workflow durable : démarrage (run_id = `execution_id`, checkpoint initial Postgres), étapes 1–2
+(spam), 3–4 (classification), 5 (stub, hors périmètre D8), 6 (rapport final + métriques + résumé,
+checkpoint final) ; rejets → `echec_technique` journalisé ; input normalisé `{ mode, run_id? }`
+(D9, D10).
+Dépend de : #TSK06, #TSK11, #TSK13
+
+## TSK15 — Phase 6 : Écritures de libellés (étapes 2 et 4)
+`label_message` en `mode: reel` ; en dry-run, écritures journalisées seulement (règle E, D9) ;
+idempotence par requêtes construites depuis le registre.
+Dépend de : #TSK08, #TSK14
+
+## TSK16 — Phase 6 : Interruption propre et reprise
+`cancel`/`terminate` exposés (API/UI), reprise après crash (checkpoints Postgres + workflows
+durables), continue-as-new si historique borné, tests (D11).
+Dépend de : #TSK14
+
+## TSK17 — Phase 7 : API runs/rapports + métriques
+Endpoints `GET /runs`, `GET /runs/{run_id}/rapport`, `POST /runs` (lancer, `mode`),
+`POST /runs/{run_id}/cancel` ; métriques par run (dates, durées, tokens entrée/sortie/cache lus
+depuis les `usage`) persistées dans le rapport (D5, D12).
+Dépend de : #TSK07, #TSK14
+
+## TSK18 — Phase 8 : Frontend — supervision des runs
+Pages historique des runs + détail (rapport final + résumé), lancement manuel d'un run
+(formulaire `mode`), bouton d'interruption (cancel/terminate) (D1, D12).
+Dépend de : #TSK17
+
+## TSK19 — Phase 8 : Frontend — page admin
+UI admin de configuration : libellés, settings, rétention de purge, migration de libellés (D13).
+Dépend de : #TSK09, #TSK18
+
+## TSK20 — Phase 9 : Triggers / schedules
+Schedule cron Studio du run de tri (remplacement du cron local), politique d'overlap, déclenchement
+manuel via UI/API.
+Dépend de : #TSK14
+
+## TSK21 — Phase 9 : Run de purge planifié
+Workflow séparé hebdomadaire : suppression en Postgres des checkpoints/rapports détaillés des
+runs terminés de plus de `retention_runs_jours` + historique de config au-delà ; agrégats
+conservés (D14).
+Dépend de : #TSK07, #TSK14
+
+## TSK22 — Phase 9 : Observabilité
+Capability `observability` activée, redaction client-side des traces vérifiée (B6), métriques par
+run exposées via l'API (D5) ; rétention traces 30 j (natif).
+Dépend de : #TSK17
+
+## TSK23 — Phase 10 : Plan de tests + TU/TI
+`tests/plan_tests.md` + critères d'acceptation (`docs/test/acceptation.md`) ; TU/TI rejoués dans le
+nouvel environnement (mocks connecteur/agents, dry-run, rejets C1–C6, interruption, purge).
+Dépend de : #TSK16
+
+## TSK24 — Phase 10 : Recette en conditions réelles
+Dry-run réel d'abord, puis petit périmètre réel (`mode: reel` sur quelques messages) — règle E ;
+validation utilisateur (passage en Terminé).
+Dépend de : #TSK20, #TSK22, #TSK23

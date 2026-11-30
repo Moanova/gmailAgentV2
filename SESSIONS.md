@@ -206,4 +206,44 @@ redaction client-side effective sur nos spans en phase 1).
 ### État en fin de séance
 
 Modifications committées sur `dev` puis **poussées sur `origin/dev` sur demande explicite de
-l'utilisateur** (`173211e`, `d57c83f`) pour revue des documents.
+l'utilisateur** (`173211e`, `d57c83f`, `8ddc729`) pour revue des documents.
+
+---
+
+## Séance du 30/11/2026 (3) — work breakdown (plan macro + kanban v2)
+
+### Contexte
+
+Passage au découpage du projet : grandes phases d'implémentation au regard du workflow de
+`docs/design/workflow.md`. Appui sur le plan macro et le kanban de la v1 (structure reprise).
+
+### Actions réalisées
+
+- `docs/projet/plan-macro.md` créé : 10 macro-phases (1 fondations app Studio, 2 contrats+C1–C6,
+  3 registre de libellés/config Postgres+admin, 4 connecteur Gmail+couche outils, 5 agents
+  managés, 6 workflow du run de tri, 7 API/persistance+métriques, 8 frontend web de supervision,
+  9 transverses ops (schedules, purge, observabilité), 10 tests+recette dry-run puis réel) ;
+  principes directeurs, arborescence visée, ordre de développement (classification développée
+  avant spam, ordre d'exécution spam→classification imposé par le workflow), précautions
+  transverses.
+- `docs/projet/kanban.md` créé : structure (5 colonnes en id uniquement, descriptions triées,
+  fiches `docs/projet/tasks/TSKnn_*.md` au passage en En cours, dépendances `→ #TSKnn` déclarées
+  sur la tâche dépendante, Doing si dépendances Review/Done) + 24 tâches TSK01–TSK24 toutes en
+  « À faire », avec dépendances.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | 10 macro-phases comme ci-dessus ; ordre 1→2→3→4→6→5→7→8→9→10 | Alignement sur workflow.md (environnements Studio/Gmail, étapes 0–6, transverses) ; squelette bout-en-bout en dry-run avant les agents |
+| D2 | Développement : agent classification avant agent spam ; exécution : spam avant classification | Raison v1 (D34 v1) : la classification valide contrats + C6/empreintes avant réutilisation ; l'ordre du run reste imposé par workflow.md |
+| D3 | 24 tâches TSK01–TSK24, toutes « À faire », dépendances déclarées sur la tâche dépendante | Convention kanban AGENTS.md v2 (TSKnn, fiches tasks/) |
+| D4 | Étape 5 (dédoublonnage) = stub, aucune tâche dédiée (hors périmètre, D8) | Décision revue du 30/11 |
+
+### Blocages
+
+Aucun nouveau (B1–B6 inchangés dans `BLOCKERS.md`).
+
+### État en fin de séance
+
+Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur).
