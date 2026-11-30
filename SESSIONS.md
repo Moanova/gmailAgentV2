@@ -283,3 +283,47 @@ Aucun nouveau (B1–B6 inchangés).
 
 Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur). Prochaine
 étape proposée : démarrer TSK01 puis TSK02 (scaffolding) selon instruction.
+
+---
+
+## Séance du 30/11/2026 (5) — TSK01 : questions/réponses et statut des pré-requis
+
+### Contexte
+
+L'utilisateur travaille TSK01 (pré-requis compte et outillage) et demande des précisions.
+
+### Réponses actées
+
+- **Mistral CLI ≠ Vibe** : le Mistral CLI (binaire bun, `curl -fsSL https://mistral.ai/cli/install.sh | bash`)
+  est l'outil Studio (`login`, `init --preset app`, `dev`, `deploy`, `apps`, `context`) ; Vibe
+  (`mistral-vibe`) est l'agent de codage, sans rapport avec le déploiement.
+- **Docker** : uniquement en **local** pour `mistral dev` (Postgres locale en conteneur ; sans
+  Docker, dev démarre sans BDD). Rien sur GitHub. Pour `mistral deploy`, ce sont les Dockerfiles
+  du dépôt qui sont buildés sur Mistral Cloud. Vérifier localement : `docker --version`.
+- **`mistral login`** : commande CLI ouvrant le navigateur en SSO avec le même compte que l'UI
+  Studio ; le CLI agit ensuite en votre nom. Org/workspace : un seul org et un workspace par
+  défaut confirmés → aucun choix à faire (`mistral context show` affiche le défaut).
+- **Dépôt** : le déploiement se fait **par commit poussé sur GitHub** (`origin`, branche `dev`)
+  ; `mistral deploy` (clone local + session `mistral login`) build et déploie ce commit poussé,
+  lu depuis GitHub (repo accessible au compte Mistral). `mistral.json` mémorise la cible au 1er
+  déploiement.
+
+### Confirmations utilisateur (TSK01)
+
+- Compte **pro personnel** (pas Enterprise) avec accès confirmé aux **Apps, agents managés,
+  Secrets Manager** ; un seul org + workspace par défaut ; rôles **administrateur et développeur**
+  sur le workspace. Python 3.14 confirmé.
+- **Clé API de compte de service** créée et renseignée dans le **Secrets Manager** ; expiration
+  différée (nouvelle clé + rotation une fois le projet opérationnel).
+- Point A/B/C/D de la checklist TSK01 couverts ; TSK01 en cours côté utilisateur.
+
+### Blocages
+
+- **B1 levé** : pas de tier Enterprise → pas de Trace Explorer/audit logs ; observabilité =
+  page d'exécution (traces 30 j) + métriques par run du rapport final (D5).
+- **B2 levé** pour le plan (pro inclut Apps/agents/Secrets Manager) ; reste : Apps en public
+  preview.
+
+### État en fin de séance
+
+Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur).
