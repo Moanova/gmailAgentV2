@@ -148,3 +148,61 @@ payant, alignement `AGENTS.md` en attente de validation phase 1, quotas Apps à 
 Livrables de conception committés localement sur `dev` (pas de push sans demande explicite).
 Reste à créer : `docs/projet/plan-macro.md` + `kanban.md`, `src/`, `tests/`,
 `.github/workflows/ci.yml` ; aligner `AGENTS.md`/`pyproject.toml` avec D1 en phase 1.
+
+---
+
+## Séance du 30/11/2026 (suite) — questions : configuration administrateur et purge
+
+### Contexte
+
+Deux questions de l'utilisateur sur la v2 : (1) comment l'administrateur modifie les fichiers de
+configuration ou leurs équivalents (v1 : `labels.yaml`, `settings.yaml`) ; (2) un mécanisme de
+purge est-il prévu pour la journalisation et les éléments d'exécution, et quels éléments sont
+éligibles. Consultation de la doc Mistral (Secrets Manager, deploy app/secrets+runtime
+configuration, Prompts versions/alias, Gouvernance/rétention, agents sessions).
+
+### Réponses actées
+
+1. **Configuration (D13, détaillée dans `docs/design/decisions.md`)** — quatre canaux :
+   secrets → Secrets Manager / onglet Secrets de l'app par module (env var lue au boot,
+   redémarrage manuel après changement) ; env runtime non secrète → configuration runtime de
+   l'app dans Studio, sans redéploiement ; fichiers du dépôt (prompts, schémas, allow-list,
+   défauts) → commit + `mistral deploy` (option : Prompts Studio avec versions/alias `production`,
+   promotion sans redéploiement) ; **config applicative à chaud** (registre de libellés,
+   paramètres ajustables dont la rétention de purge) → **tables Postgres + UI admin de l'app**
+   (auth plateforme, historique), seed embarqué dans le déploiement, renommage de libellé via
+   endpoint admin dédié (équivalent `migrate-labels` v1). Priorité : env > Postgres > dépôt >
+   constantes du code.
+2. **Purge (D14)** — natif plateforme : traces 30 j (redactées client-side par défaut), entrées/
+   sorties API 30 j glissants sauf ZDR (ZDR exclu des produits stateful : agents/sessions/traces),
+   historiques d'exécution purgés à la rétention du namespace, sessions d'agents annulées
+   explicitement à la fin de chaque run. Propre à l'app : **run de purge planifié** (workflow
+   séparé, hebdo) supprimant en Postgres checkpoints/rapports détaillés des runs terminés de plus
+   de `retention_runs_jours` (config admin, ex. 90 j) + historique de config ; conservés :
+   agrégats (résumés, métriques tokens), libellés Gmail (jamais purgés par l'app), secrets
+   (rotation). Le contenu des messages ne persiste pas en Postgres (ids, libellés, empreintes).
+
+### Actions réalisées
+
+- `docs/design/decisions.md` : sections D13 (canaux de configuration) et D14 (purge/rétention).
+- `docs/design/conception.md` : §7.1 (canaux de configuration) et §7.2 (purge et rétention) ;
+  §13 (références Secrets Manager, deploy app, Prompts, Gouvernance).
+- `docs/design/workflow.md` : mécanismes transverses complétés (configuration administrateur,
+  run de purge planifié).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D13 | Quatre canaux de configuration (secrets Studio / env runtime / dépôt+deploy / Postgres+UI admin), priorité env > Postgres > dépôt > code | Couvre secrets, ajustements runtime sans redeploy, config versionnée avec le code, et config opérationnelle (libellés) éditable à chaud avec auth |
+| D14 | Purge : natif plateforme (traces 30 j, historiques namespace, sessions annulées par run) + run de purge planifié en Postgres (`retention_runs_jours`, ex. 90 j) ; agrégats conservés ; libellés Gmail et secrets non purgés | Journalisation et éléments d'exécution purgés ; état du pipeline (libellés) et agrégats conservés ; contenu des messages non persisté en Postgres |
+
+### Blocages
+
+Ajoutés dans `BLOCKERS.md` : B5 (rétention exacte côté plateforme — historiques d'exécution, logs
+modules, sessions agents — non documentée publiquement), B6 (ZDR hors agents/traces ; vérifier la
+redaction client-side effective sur nos spans en phase 1).
+
+### État en fin de séance
+
+Modifications committées localement sur `dev` (pas de push sans demande explicite).

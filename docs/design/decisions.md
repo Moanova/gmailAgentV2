@@ -59,3 +59,36 @@ seule source de vérité) :
 | D10 | **Tous les messages non lus sont traités en une seule exécution**, quel que soit leur nombre — le mode `--tout` de la v1 est implicite, l'option n'est pas reprise. Contraintes documentées : `execution_timeout` (défaut 1 h, opt-in au-delà), historique d'exécution borné (51 200 événements / 50 Mo → continue-as-new), 2 Mo max en entrée/sortie d'exécution (payload offloading), quotas/rate limits (429 Mistral, quotas Gmail → retry 3 tentatives + backoff), plafonds anti-boucle conservés comme **gardes**, pas comme plafond de périmètre. | Point 6 des retours, validé. Faisable sans option dédiée ; exploitable avec les gardes ci-dessus. |
 | D11 | **Interruption propre d'une exécution par l'utilisateur : oui, native** — `cancel` (arrêt gracieux, statut `CANCELED`) / `terminate` (`TERMINATED`) via API (`/cancel`, `/terminate`) et UI Studio, timeout automatique (`WORKFLOW_EXECUTION_TIMED_OUT`), sessions d'agents annulables ; côté pipeline, sûreté renforcée par l'idempotence par libellés + checkpoints Postgres. | Point 6 des retours. |
 | D12 | **Rapport final vs résumé** : le rapport final est le document JSON complet du run (métadonnées, synthèses validées des deux agents, messages traités, métriques), persisté en Postgres et exposé par l'API de l'app (`GET /runs`, `GET /runs/{run_id}/rapport`) et le frontend web ; le **résumé** est la vue agrégée dérivée déterministiquement du rapport (compteurs par catégorie/urgence, spams déplacés…), présentée dans l'UI. Mise à disposition de l'utilisateur : **via l'app uniquement** (frontend web + API, auth plateforme) — pas de console locale ni d'envoi de mail en v2. | Point 7 des retours. |
+
+## Décisions de la séance du 30/11/2026 (suite) — configuration administrateur et purge
+
+### D13 — Canaux de configuration (équivalents v1 de `config/labels.yaml` et `config/settings.yaml`)
+
+| Niveau | Contenu | Modifié par l'administrateur via | Modalités |
+| --- | --- | --- | --- |
+| **Secrets** (credentials) | clés API, tokens, connection strings | **Secrets Manager** du workspace, ou onglet **Secrets de l'app dans Studio, par module** | liaison par variable d'env, valeur lue au boot du module ; changement de secret = redémarrage manuel du déploiement ; valeurs write-only, droits par rôles (Developer+) |
+| **Configuration runtime non secrète** | variables d'env par module (modèle, niveaux de log, etc.) | **configuration runtime de l'app dans Studio** (par module) | sans redéploiement (hors secrets lus au boot) ; adresses inter-modules via `__APPS_MODULE_HOST` |
+| **Fichiers du dépôt** (config statique) | prompts, schémas stricts, allow-list d'outils, valeurs par défaut du registre de libellés et des settings | **commit git + `mistral deploy`** (déploiement par commit) | versionné avec le code (D2 repris). Option : les prompts peuvent aussi être gérés centralement dans Studio (Prompts : versions + alias `production`, promotion sans redéploiement) — canal admin optionnel, le dépôt reste la source de vérité |
+| **Config applicative à chaud** (équivalent opérationnel de `labels.yaml` / `settings.yaml`) | registre de libellés (clé logique → libellé physique), paramètres ajustables (rétention de purge, plafonds…) | **tables Postgres + UI admin de l'app** (auth/contrôle d'accès plateforme), avec historique des versions | seed initial embarqué dans le déploiement (fichier du dépôt) ; renommage de libellé = endpoint admin dédié (équivalent du `migrate-labels` v1) |
+
+**Priorité de résolution v2** : variable d'env (runtime Studio) > table Postgres (config admin) >
+fichier du dépôt > constantes du code (libellés système ASCII, D43). (En v1 : env > `settings.yaml`
+> défaut du code.)
+
+### D14 — Purge et rétention
+
+- **Natif plateforme** : traces/observabilité conservées **30 jours** (redaction client-side par
+  défaut avant export) ; entrées/sorties API 30 jours glissants sauf ZDR — et **ZDR ne couvre pas
+  les produits stateful** (agents, sessions, traces) ; historiques d'exécution des workflows purgés
+  automatiquement à la rétention du namespace (durée exacte côté Mistral à confirmer, B5) ;
+  sessions d'agents managés : fin à la limite de lifetime/idle (24 h / 4 h par défaut, max 1 semaine
+  en déployé) et **cancel explicite à la fin de chaque run** ; audit logs : Enterprise.
+- **Propre à l'app (Postgres)** : **run de purge planifié** (workflow séparé, hebdomadaire) qui
+  supprime les checkpoints et rapports détaillés des runs terminés de plus de
+  `retention_runs_jours` (paramètre de config admin, ex. 90 j) ainsi que l'historique de
+  configuration au-delà de la même rétention. **Conservés** : agrégats (résumés, métriques de
+  tokens) au-delà de la rétention, libellés Gmail (état persistant du pipeline — **jamais purgés
+  par l'app**), secrets (rotation, pas purge).
+- **Non stocké** : le contenu des messages ne persiste pas en Postgres (ids, libellés, empreintes
+  uniquement) ; les traces contiennent entrées/sorties (contenu des messages) mais sont redactées
+  client-side par défaut et retenues 30 j.

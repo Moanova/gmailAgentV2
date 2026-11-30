@@ -144,3 +144,13 @@ flowchart TD
   [conception.md](conception.md) §9.
 - **Normalisation des libellés** : NFC, alphabet latin étendu (accents français), ≤ 225
   caractères, préfixe `Agent/` — [decisions.md](decisions.md).
+- **Configuration administrateur** (D13) : secrets → Secrets Manager/onglet Secrets de l'app ;
+  env runtime par module → Studio sans redéploiement ; fichiers du dépôt → commit +
+  `mistral deploy` ; registre de libellés et paramètres ajustables → tables Postgres + UI admin de
+  l'app (auth plateforme).
+- **Purge et rétention** (D14) : run de purge planifié (workflow séparé, hebdomadaire) supprimant
+  en Postgres les checkpoints/rapports détaillés des runs terminés de plus de
+  `retention_runs_jours` et l'historique de config au-delà ; agrégats (résumés, métriques tokens)
+  conservés ; libellés Gmail jamais purgés par l'app ; côté plateforme : traces 30 j (redactées),
+  historiques d'exécution purgés à la rétention du namespace, sessions d'agents annulées à la fin
+  de chaque run.

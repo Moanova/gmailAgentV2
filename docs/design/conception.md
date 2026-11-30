@@ -174,6 +174,35 @@ Rien n'est fourni clé en main par la plateforme :
 - Plus de token Google en local : consentement via le connecteur ; secrets restants dans le
   Secrets Manager de Studio.
 
+### 7.1 Canaux de configuration (équivalents de `labels.yaml` / `settings.yaml` — réponse actée le 30/11/2026, D13)
+
+L'administrateur dispose de quatre canaux, du plus volatile au plus versionné (détail et priorité
+de résolution dans [decisions.md](decisions.md) D13) :
+
+1. **Secrets** → Secrets Manager du workspace / onglet Secrets de l'app par module dans Studio
+   (liaison env var lue au boot ; changement = redémarrage manuel du déploiement) ;
+2. **configuration runtime non secrète** → variables d'env par module, modifiables dans Studio
+   sans redéploiement ;
+3. **fichiers du dépôt** (prompts, schémas, allow-list, valeurs par défaut) → commit git +
+   `mistral deploy` ; les prompts peuvent en option être gérés centralement dans Studio
+   (versions + alias, promotion sans redéploiement) ;
+4. **config applicative à chaud** (registre de libellés clé logique → libellé physique,
+   paramètres ajustables comme la rétention de purge) → **tables Postgres + UI admin de l'app**
+   (auth plateforme), seed initial embarqué dans le déploiement ; renommage de libellé via
+   endpoint admin dédié (équivalent `migrate-labels` v1).
+
+### 7.2 Purge et rétention (réponse actée le 30/11/2026, D14)
+
+- **Natif plateforme** : traces retenues **30 jours** (redaction client-side par défaut) ;
+  entrées/sorties API 30 jours glissants sauf ZDR (ZDR exclu des produits stateful : agents,
+  sessions, traces) ; historiques d'exécution workflows purgés à la rétention du namespace ;
+  sessions d'agents : limites de lifetime/idle + **cancel explicite à la fin de chaque run**.
+- **Propre à l'app** : run de purge planifié (workflow séparé, hebdomadaire) supprimant en
+  Postgres les checkpoints/rapports détaillés des runs terminés de plus de `retention_runs_jours`
+  (config admin, ex. 90 j) et l'historique de configuration au-delà ; **conservés** : agrégats
+  (résumés, métriques tokens), libellés Gmail (jamais purgés par l'app), secrets (rotation).
+- Le contenu des messages ne persiste pas en Postgres (ids, libellés, empreintes uniquement).
+
 ## 8. UI de supervision (réponse actée le 30/11/2026)
 
 **Oui, la supervision peut être implémentée directement dans Mistral Studio** : l'app (preset
@@ -262,4 +291,11 @@ depuis l'UI** : lecture seule via l'API de l'app.
   (`usage.prompt_tokens_details.cached_tokens`) ;
   [Managed Agents](https://docs.mistral.ai/studio/agents) (Agents SDK, `agents deploy`,
   sessions persistantes)
+- [Secrets Manager](https://docs.mistral.ai/studio/secrets) et
+  [Deploy an app](https://docs.mistral.ai/studio/apps/deploy) (onglet Secrets/runtime
+  configuration par module, `mistral apps logs`) ;
+  [Prompts — versions et alias](https://docs.mistral.ai/studio/prompts-and-skills/use-prompts-in-chat-completions)
+  (promotion sans redéploiement) ;
+  [Governance](https://docs.mistral.ai/studio/governance) (traces redactées client-side, rétention
+  30 j, ZDR hors produits stateful ; audit logs Enterprise) — consultés le 30/11/2026
 - Agents SDK / managed agents, Workflows, Connectors, Secrets Manager : `docs.mistral.ai/studio`
