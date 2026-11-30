@@ -65,3 +65,86 @@ Aucun. Pas de validateur Mermaid dans le bac à sable — le schéma reprend la 
 ### État en fin de séance
 
 Livrables de conception committés sur `dev` et poussés sur `origin/dev` en fin de séance (push direct sans PR, sur demande explicite de l'utilisateur). Fin de séance du 27/11/2026. Reste à créer : `docs/projet/plan-macro.md` + `kanban.md`, `src/`, `tests/`, `.github/workflows/ci.yml`.
+
+---
+
+## Séance du 30/11/2026 — revue des retours sur conception.md
+
+### Contexte
+
+Retours de l'utilisateur sur `docs/design/conception.md` (7 points : UI locale, observabilité,
+architecture technique, normalisation des libellés, références documentaires, périmètre et
+configuration, usage). Consultation de la documentation Mistral (Studio Apps + capabilities,
+observability, workflows executions/core concepts/events, managed agents, prompt caching) et du
+dépôt v1 pour la définition des références héritées (C1–C6, D46/D47/D54/D63, règle E).
+
+### Actions réalisées
+
+- `docs/architecture/validation.md` créé : définition canonique **autonome** des contrôles C1–C6
+  pour la v2 (recalcul des empreintes via le connecteur Gmail) + normalisation Unicode (NFC).
+- `docs/design/decisions.md` créé : règle E ; décisions v1 reprises **définies intégralement**
+  (D2, D43, D46, D47, D54, D63) ; normalisation des libellés ; décisions de la revue D1–D12.
+- `docs/design/conception.md` amendée : statut, §1.2/§1.3 (UI web Studio, dédoublonnage hors
+  périmètre), §2 (rôle de Postgres / frontend optionnel / agents managés), §3, §4 (étapes 5 et 6,
+  §4.1 options d'exécution normalisées + tous les non lus en une exécution, §4.2 interruption
+  propre), §5 (agents managés, normalisation des libellés), §6 (références locales), §8 (UI :
+  réponse), §9 (observabilité), §12 (points ouverts), §13 (références).
+- `docs/design/workflow.md` réécrit : 2 environnements (Studio avec frontend web + API + Postgres,
+  serveur Gmail), input normalisé du run, étape 5 hors périmètre, nœud d'interruption propre,
+  mécanismes transverses (observabilité, métriques tokens) — références v1 remplacées par des
+  définitions locales.
+
+### Réponses aux 7 points (détaillées dans `docs/design/decisions.md`)
+
+1. **UI** : oui, implémentable directement dans Mistral Studio via la capability web frontend
+   (`tanstack-start`) de l'app, hébergée avec auth fournie. Streamlit : pas une capability native
+   (module custom non supporté) — non retenu. Qt locale : écartée comme redondante (D1).
+2. **Observabilité** : dates/durées natifs (exécutions Studio : statuts horodatés, historique,
+   timeline live, traces OTel par span avec entrée/sortie/latence/tokens/statut) ; tokens
+   entrée/sortie/cache natifs au niveau `usage` (`prompt_tokens_details.cached_tokens`) et Admin
+   Panel › Usage ; Trace Explorer complet = org Enterprise. Fonctionnalité additionnelle actée :
+   métriques par run (dates, durées, tokens entrée/sortie/cache) persistées dans le rapport final
+   Postgres (D5).
+3. **Architecture** : Postgres = BDD applicative de l'app (checkpoints, historique, rapports,
+   métriques) — remplace les checkpoints JSON locaux (D2) ; le « frontend optionnel » Studio est
+   la capability web frontend, **pas** l'UI Qt locale (D3) ; agents **persistants managés** oui
+   (`mistralai-agents`, `agents deploy`), plus de `chat.completion` éphémère (D4).
+4. **Libellés** : normalisation NFC, alphabet latin étendu (accents français), ≤ 225 caractères,
+   préfixe `Agent/`, système en ASCII dur (D6).
+5. **Références** : toutes les références héritées (C1–C6, règle E, D2/D43/D46/D47/D54/D63) sont
+   désormais définies dans le dépôt v2 (`validation.md` + `decisions.md`) (D7).
+6. **Périmètre/config** : dédoublonnage hors périmètre initial, option ultérieure (D8) ; dry-run
+   par défaut validé + option explicite `mode: "dry-run"|"reel"` (D9) ; tous les non lus en une
+   seule exécution, `--tout` implicite non repris, contraintes documentées (D10) ; interruption
+   propre native (`cancel`/`terminate` API + UI Studio, timeout auto) + idempotence (D11).
+7. **Usage** : rapport final = JSON complet du run persisté en Postgres, exposé par l'API
+   (`GET /runs`, `GET /runs/{run_id}/rapport`) et le frontend web ; résumé = agrégats dérivés
+   présentés dans l'UI ; mise à disposition via l'app uniquement (D12).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | UI de supervision = frontend web de l'app Studio (`tanstack-start`) ; UI Qt locale écartée ; Streamlit non retenu | Natif Studio, zéro dépendance machine locale ; `AGENTS.md`/`pyproject.toml` à aligner en phase 1 |
+| D2 | Postgres = BDD applicative de l'app (checkpoints, historique, rapports, métriques) | Plus de machine locale en v2 pour les checkpoints JSON |
+| D3 | « Frontend optionnel » Studio ≠ UI Qt locale | Lève l'ambiguïté de la §2 |
+| D4 | Agents persistants managés (`agents deploy`) ; plus de `chat.completion` éphémère | Durabilité/reprise fournies par la plateforme ; définitions versionnées dans le dépôt |
+| D5 | Observabilité : natif partiel + métriques par run (tokens entrée/sortie/cache, dates, durées) dans le rapport final Postgres | Indépendance vis-à-vis du tier Enterprise pour le Trace Explorer |
+| D6 | Normalisation des libellés : NFC, latin étendu, ≤ 225 caractères, préfixe `Agent/` | Point 4 validé par l'utilisateur |
+| D7 | Références héritées définies dans le dépôt v2 | Point 5 : les références sont utiles, donc documentées localement |
+| D8 | Dédoublonnage (étape 5) hors périmètre initial | Point 6 validé par l'utilisateur |
+| D9 | Dry-run par défaut (règle E) + option explicite `mode: "dry-run"\|"reel"`, `run_id?` | Point 6 validé ; nommage normalisé des options d'exécution |
+| D10 | Tous les non lus en une seule exécution (`--tout` implicite) ; contraintes documentées | Point 6 validé ; faisable avec execution_timeout, continue-as-new, 2 Mo I/O, retry, gardes anti-boucle |
+| D11 | Interruption propre native (cancel/terminate API + UI Studio, timeout auto) + idempotence libellés/checkpoints | Point 6 |
+| D12 | Rapport final (JSON, Postgres, API + frontend web) vs résumé (agrégats, UI) ; restitution via l'app uniquement | Point 7 |
+
+### Blocages
+
+Consignés dans `BLOCKERS.md` (tier Enterprise pour le Trace Explorer, Apps en public preview/plan
+payant, alignement `AGENTS.md` en attente de validation phase 1, quotas Apps à confirmer).
+
+### État en fin de séance
+
+Livrables de conception committés localement sur `dev` (pas de push sans demande explicite).
+Reste à créer : `docs/projet/plan-macro.md` + `kanban.md`, `src/`, `tests/`,
+`.github/workflows/ci.yml` ; aligner `AGENTS.md`/`pyproject.toml` avec D1 en phase 1.
