@@ -247,3 +247,39 @@ Aucun nouveau (B1–B6 inchangés dans `BLOCKERS.md`).
 ### État en fin de séance
 
 Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur).
+
+---
+
+## Séance du 30/11/2026 (4) — découpage de la phase 1 (fondations app Studio)
+
+### Contexte
+
+La séance porte sur la **phase 1** du [plan macro](docs/projet/plan-macro.md) (fondations de
+l'app Mistral Studio). Les autres phases seront traitées lors de prochaines séances.
+
+### Actions réalisées
+
+- `docs/projet/kanban.md` mis à jour : la phase 1 est découpée en **7 tâches TSK01–TSK07**
+  (pré-requis compte/outillage ; scaffolding `mistral init --preset app` ; Dockerfiles + premier
+  `mistral deploy` + vérifications ; secrets & config runtime (`.env.example` v2 sans `GOOGLE_*`) ;
+  CI GitHub Actions ; dev local documenté (`mistral dev`) ; alignement `AGENTS.md`/`pyproject.toml`
+  avec D1, résolution de B3) ; les phases suivantes sont renumérotées en conséquence
+  (TSK08–TSK28, 28 tâches au total), toutes en « À faire », dépendances `→ #TSKnn` mises à jour.
+- `docs/projet/plan-macro.md` inchangé (la phase 1 y est déjà décrite au niveau macro).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Phase 1 = TSK01–TSK07 ; renumérotation globale TSK01–TSK28 pour garder chaque phase contiguë | Convention kanban (ids triés par phase) ; aucune tâche commencée, renumérotation sans impact |
+| D2 | TSK01 (pré-requis compte/plan/rôles/CLI) est une tâche « côté utilisateur/admin », préalable à tout scaffolding | Plan Apps hors Free (B2), rôles Studio, clé API service account (gouvernance) |
+| D3 | TSK07 (alignement AGENTS.md/pyproject avec D1) inclus dans la phase 1 avec validation utilisateur requise | Point ouvert §12 de conception.md arbitré en phase 1 ; résout B3 |
+
+### Blocages
+
+Aucun nouveau (B1–B6 inchangés).
+
+### État en fin de séance
+
+Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur). Prochaine
+étape proposée : démarrer TSK01 puis TSK02 (scaffolding) selon instruction.
