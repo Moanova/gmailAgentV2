@@ -452,3 +452,11 @@ Aucun nouveau.
 
 Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur). TSK01 en
 cours (reste : validation du premier déploiement par clé API, en TSK03).
+
+**Fin de séance du 30/11/2026** : 6 commits locaux non poussés sur `dev`
+(`8619d19`, `2a00a27`, `ce8a383`, `b805777`, `a9bac27` + travaux de conception amont `173211e`,
+`d57c83f`, `8ddc729` déjà poussés) — push à demander explicitement. L'utilisateur teste
+l'installation optionnelle de son poste Windows 11 via `installation/guide-installation-windows11.md`.
+**Prochaine séance : TSK02** (scaffolding `mistral init --preset app` dans le bac à sable Vibe Code
+Web). Blocages ouverts restants : B3 (alignement AGENTS.md/pyproject avec D1), B4 (quotas Apps),
+B5 (rétentions plateforme), B6 (redaction traces/ZDR).
