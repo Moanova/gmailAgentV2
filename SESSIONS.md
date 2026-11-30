@@ -327,3 +327,45 @@ L'utilisateur travaille TSK01 (pré-requis compte et outillage) et demande des p
 ### État en fin de séance
 
 Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur).
+
+---
+
+## Séance du 30/11/2026 (6) — TSK01/TSK06 : Docker est-il obligatoire ? (poste Windows 11)
+
+### Contexte
+
+L'utilisateur (poste Windows 11, Python installé, ne connaît pas Docker) demande si Docker est
+obligatoire et comment l'installer sur un PC standard.
+
+### Réponses actées
+
+- **Docker non obligatoire** : il ne sert qu'à `mistral dev` en local (Postgres locale en
+  conteneur ; sans Docker, `mistral dev` démarre sans BDD, ou avec `DATABASE_URL` vers une
+  Postgres externe). `mistral deploy` ne requiert **pas** Docker local : les Dockerfiles du
+  commit poussé sur GitHub sont buildés sur Mistral Cloud. La CI (GitHub Actions) et les tests
+  locaux du dépôt (uv + pytest, mocks) n'en ont pas besoin non plus.
+- **Deux options** : (A) itération par commit+push+`mistral deploy`, tests locaux uv/pytest sans
+  BDD — recommandé pour démarrer ; (B) `mistral dev` complet avec Postgres locale via **Docker
+  Desktop sur Windows 11** : possible sur un PC standard (WSL2 via `wsl --install` en PowerShell
+  admin, virtualisation matérielle activée dans le BIOS, ~4 Go RAM, gratuit pour un usage
+  personnel, backend WSL2 ≥ 2.1.5 recommandé) ; conteneurs `mistral-dev-*`.
+- **Mistral CLI sur Windows 11** : installateur PowerShell de `mistral.ai/cli` (le `curl|bash`
+  des docs est macOS/Linux) ; pré-requis git + bun (install natif Windows
+  `powershell -c "irm bun.sh/install.ps1|iex"`, ou `MISTRAL_INSTALL_BUN=1` pour que l'installeur
+  du CLI installe bun).
+- **Python système non nécessaire** pour les modules de l'app (dépendances propres par module :
+  `mistral install` = `uv lock` + `bun install` ; build Docker en production) ; Python/uv local =
+  outillage du dépôt (tests, lint).
+
+### Actions réalisées
+
+- `docs/projet/kanban.md` : descriptions TSK01 (CLI Windows, bun, Docker non obligatoire,
+  confirmations du 30/11) et TSK06 (Docker facultatif, options A/B) mises à jour.
+
+### Blocages
+
+Aucun nouveau (B1/B2 levés précédemment ; B3–B6 inchangés).
+
+### État en fin de séance
+
+Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur).

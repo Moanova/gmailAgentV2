@@ -73,10 +73,16 @@ phase 5, TSK18–TSK20 = phase 6, TSK21 = phase 7, TSK22–TSK23 = phase 8, TSK2
 TSK27–TSK28 = phase 10.
 
 ## TSK01 — Phase 1 : Pré-requis compte et outillage
-Vérifier le plan incluant les Apps (hors Free — B2) et l'organisation/workspace Studio (rôles :
-Workspace Admin pour les secrets, B1 tier Enterprise pour le Trace Explorer) ; installer le
-Mistral CLI (+ bun, git) ; `mistral login` ; créer une clé API de **service account** (recommandé
-par la gouvernance) pour les workloads. Partie réalisée côté utilisateur/admin.
+Vérifier le plan incluant les Apps et l'organisation/workspace Studio (rôles : Workspace Admin
+pour les secrets) ; installer le **Mistral CLI** (+ bun, git) — sur Windows 11, installateur
+PowerShell de `mistral.ai/cli` (le `curl|bash` des docs est macOS/Linux), bun requis
+(`powershell -c "irm bun.sh/install.ps1|iex"` ou `MISTRAL_INSTALL_BUN=1`) ; `mistral login` (SSO
+navigateur, même compte que l'UI Studio ; contexte par défaut OK) ; créer une clé API de
+**service account** (recommandé par la gouvernance) pour les workloads, stockée dans le Secrets
+Manager (expiration/rotation différées possibles). **Docker non obligatoire** (voir TSK06).
+Partie réalisée côté utilisateur/admin. Confirmé le 30/11/2026 : compte pro personnel (Apps,
+agents managés, Secrets Manager OK), 1 org + workspace par défaut, rôles admin+développeur,
+clé service account créée et dans le Secrets Manager, Python 3.14 OK.
 Dépend de : —
 
 ## TSK02 — Phase 1 : Scaffolding de l'app
@@ -103,9 +109,14 @@ README.
 Dépend de : #TSK02
 
 ## TSK06 — Phase 1 : Environnement de développement local documenté
-`mistral dev` (Docker pour la Postgres locale, `.env` local non committé), README §Installation /
-§Développement local / §Déploiement (clone `dev`, `uv venv`, `uv sync --no-install-project`,
-`mistral login`, `mistral dev`, `mistral deploy`).
+`mistral dev` (Postgres locale en conteneur Docker, `.env` local non committé), README
+§Installation / §Développement local / §Déploiement (clone `dev`, `uv venv`,
+`uv sync --no-install-project`, `mistral login`, `mistral dev`, `mistral deploy`).
+**Docker facultatif** : sans Docker, `mistral dev` démarre sans BDD locale (alternative :
+`DATABASE_URL` vers une Postgres externe) ; `mistral deploy` ne requiert **pas** Docker local
+(build des Dockerfiles du commit poussé sur Mistral Cloud). Option B : Docker Desktop sur
+Windows 11 (WSL2 via `wsl --install`, virtualisation BIOS, ~4 Go RAM, gratuit perso). Itération
+possible aussi sans `mistral dev`, par commit+push+`mistral deploy`.
 Dépend de : #TSK02, #TSK04
 
 ## TSK07 — Phase 1 : Alignement AGENTS.md / pyproject avec D1
