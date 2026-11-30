@@ -26,7 +26,6 @@ sur Mistral Studio, voir [plan-macro.md](plan-macro.md)). Il est organisé en **
 # Tableau du kanban
 
 ## À faire
-TSK01
 TSK02
 TSK03
 TSK04
@@ -56,6 +55,7 @@ TSK27
 TSK28
 
 ## En cours
+TSK01
 
 ## En revue
 
@@ -89,7 +89,10 @@ jamais affichée). Le poste utilisateur (Windows 11) n'a besoin que d'un **navig
 Studio, GitHub, consentement du connecteur Gmail) — git local optionnel pour revue.
 Confirmé le 30/11/2026 : compte pro personnel (Apps, agents managés, Secrets Manager OK), 1 org +
 workspace par défaut, rôles admin+développeur, clé service account créée et dans le Secrets
-Manager.
+Manager. **Sous-tâche incluse** : guide d'installation Windows 11 pour poste optionnel
+(`installation/guide-installation-windows11.md`, livré le 30/11/2026) — le développement effectif
+se fait dans Vibe Code Web, le poste utilisateur n'a besoin que d'un navigateur. Fiche :
+`docs/projet/tasks/TSK01_prerequis_compte_outillage.md`.
 Dépend de : —
 
 ## TSK02 — Phase 1 : Scaffolding de l'app

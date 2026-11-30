@@ -409,3 +409,46 @@ Aucun nouveau.
 ### État en fin de séance
 
 Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur).
+
+---
+
+## Séance du 30/11/2026 (8) — guide d'installation Windows 11 (sous-tâche TSK01)
+
+### Contexte
+
+L'utilisateur clarifie que « Mistral Studio » = la console web (console.mistral.ai) — la confusion
+est levée. Il demande un document détaillé d'installation de l'environnement de travail sur un
+poste Windows 11 (optionnel : le développement se fait dans Vibe Code Web ; le poste ne sert que
+pour une éventuelle revue du code en local), à inclure comme sous-tâche de TSK01.
+
+### Actions réalisées
+
+- `installation/guide-installation-windows11.md` créé : périmètre (poste optionnel, navigateur
+  suffisant sinon), pré-requis (git, uv, CLI+bun optionnels, Docker Desktop optionnel), clone du
+  dépôt, env uv (`uv venv` / `uv sync --no-install-project`, règle `uv.lock` committé), tests/lint
+  (chemins `.venv\Scripts\` sous Windows), CLI local (`mistral login` SSO, `mistral context show`,
+  déploiement par clé API sans jamais mettre la clé dans le dépôt), `mistral dev` + Docker
+  Desktop (WSL2, virtualisation BIOS, ~4 Go RAM, gratuit perso ; `mistral deploy` sans Docker
+  local), secrets (Secrets Manager, plus d'`init_oauth.py` en v2 — consentement via le
+  connecteur Gmail dans Studio), checklist, dépannage, références.
+- Kanban : **TSK01 passée en « En cours »**, fiche créée
+  (`docs/projet/tasks/TSK01_prerequis_compte_outillage.md`) avec sous-tâches cochées (compte/rôles
+  confirmés, clé service account dans Secrets Manager, outillage bac à sable, guide livré) et
+  sous-tâche restante (premier `mistral deploy` par clé API à valider en TSK03) ; description TSK01
+  mise à jour (sous-tâche guide incluse).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Guide Windows 11 livré sous `installation/guide-installation-windows11.md`, en sous-tâche de TSK01 | Structure reprise de la v1 (`installation/`) ; README v2 référence déjà `installation/` |
+| D2 | Poste Windows 11 documenté comme **optionnel** (navigateur suffisant) ; développement effectif dans Vibe Code Web | Décision de périmètre de la séance 7 |
+
+### Blocages
+
+Aucun nouveau.
+
+### État en fin de séance
+
+Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur). TSK01 en
+cours (reste : validation du premier déploiement par clé API, en TSK03).
