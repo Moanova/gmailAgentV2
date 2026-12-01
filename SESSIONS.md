@@ -460,3 +460,44 @@ l'installation optionnelle de son poste Windows 11 via `installation/guide-insta
 **Prochaine séance : TSK02** (scaffolding `mistral init --preset app` dans le bac à sable Vibe Code
 Web). Blocages ouverts restants : B3 (alignement AGENTS.md/pyproject avec D1), B4 (quotas Apps),
 B5 (rétentions plateforme), B6 (redaction traces/ZDR).
+
+---
+
+## Séance du 01/12/2026 — workflow CI (déclenché sur PR dev → main uniquement)
+
+### Contexte
+
+Séance minimale demandée par l'utilisateur : installer un workflow CI GitHub Actions sur le dépôt,
+déclenché **uniquement** à la soumission d'une PR de fusion de `dev` vers `main` (base `main`,
+tête `dev`) ; créer le fichier workflow (« CI.yml »).
+
+### Actions réalisées
+
+- `.github/workflows/ci.yml` créé (chemin imposé par GitHub Actions, nom conforme à AGENTS.md §CI
+  et kanban TSK05) : déclencheur `pull_request` (types `opened`/`synchronize`/`reopened`) filtré
+  sur la branche de base `main`, job conditionné à `github.head_ref == 'dev'` ; étapes conformes à
+  AGENTS.md §CI : checkout, `setup-uv`, libs Qt système (apt), `uv venv` +
+  `uv sync --no-install-project --locked`, `compileall -q src`, `pyflakes src`,
+  `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests/ -q`.
+- YAML validé (parse PyYAML : `on.pull_request.branches=[main]`, condition du job OK).
+- SESSIONS.md mis à jour (cette entrée). Kanban non modifié (TSK05 dépend de TSK02, non faite ;
+  pas de passage en Doing).
+
+### Décisions clées
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Déclenchement **uniquement** `pull_request` base `main` + tête `dev` (ni push, ni `workflow_dispatch`) | Demande explicite de l'utilisateur ; écarte AGENTS.md §CI et kanban TSK05 (push + PR vers `main` + `workflow_dispatch`) → à ré-aligner |
+| D2 | Étapes qualité conformes à AGENTS.md §CI, telles quelles | `src/` et `tests/` n'existent pas encore (TSK02) → la CI sera rouge sur une PR dev → main ouverte avant TSK02 |
+| D3 | Actions épinglées sur tags majeurs récents : `actions/checkout@v6`, `astral-sh/setup-uv@v7` | Node 20 retiré des runners GitHub le 23/09/2026 ; v6/v7 sont node24 |
+
+### Blocages
+
+Aucun nouveau.
+
+### État en fin de séance
+
+Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur). Reste :
+TSK02 (scaffolding `src/`/`tests/`, pré-requis à une CI verte sur PR dev → main), badge CI dans le
+README (TSK05), alignement AGENTS.md §CI / kanban TSK05 sur le déclenchement « PR uniquement »,
+puis ouverture de la PR dev → main et merge (à la charge de l'utilisateur).
