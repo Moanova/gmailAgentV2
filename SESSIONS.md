@@ -501,3 +501,38 @@ Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisa
 TSK02 (scaffolding `src/`/`tests/`, pré-requis à une CI verte sur PR dev → main), badge CI dans le
 README (TSK05), alignement AGENTS.md §CI / kanban TSK05 sur le déclenchement « PR uniquement »,
 puis ouverture de la PR dev → main et merge (à la charge de l'utilisateur).
+
+---
+
+## Séance du 01/12/2026 (2) — alignement AGENTS.md §CI (déclenchement PR uniquement)
+
+### Contexte
+
+L'utilisateur valide la réécriture de la ligne de déclenchement dans AGENTS.md §CI (séance du
+01/12) et demande si le README / TSK05 comportent aussi quelque chose à changer. TSK02 reportée à
+une séance ultérieure ; README laissé en l'état.
+
+### Actions réalisées
+
+- `AGENTS.md:98` réécrite : `.github/workflows/ci.yml` décrit comme déclenché **uniquement** sur
+  `pull_request` de `dev` vers `main` (base `main`, tête `dev`, types `opened`/`synchronize`/
+  `reopened`), sans `push` ni `workflow_dispatch`. Le reste de la section CI (étapes, lint `src/`
+  uniquement) est inchangé et conforme au workflow.
+- SESSIONS.md mis à jour (cette entrée).
+
+### Décisions clées
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | README inchangé : **pas de badge CI** | Demande explicite de l'utilisateur ; de plus un badge reflète les runs de la branche par défaut (`main`) et le workflow ne tourne que sur les PR → le badge n'afficherait aucune donnée |
+| D2 | Description de TSK05 (`docs/projet/kanban.md`) non modifiée pour l'instant | À aligner à la reprise de TSK05 (déclenchement « PR uniquement », mention du badge retirée) |
+
+### Blocages
+
+Aucun nouveau.
+
+### État en fin de séance
+
+Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur). Reste :
+TSK02 (scaffolding `src/`/`tests/`), alignement de la description TSK05 à sa reprise, push des
+commits locaux sur demande, puis PR dev → main et merge (à la charge de l'utilisateur).

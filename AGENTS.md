@@ -95,6 +95,6 @@ Règle générale : toute action qui met à jour la base de code (séance d'impl
 
 ## CI (GitHub Actions)
 
-- Workflow : `.github/workflows/ci.yml`, déclenché sur `push` et `pull_request` vers `main` (plus `workflow_dispatch` pour un lancement manuel).
+- Workflow : `.github/workflows/ci.yml`, déclenché uniquement sur `pull_request` de `dev` vers `main` (branche de base `main`, tête `dev` ; types `opened`/`synchronize`/`reopened`) — ni sur `push`, ni de lancement manuel (`workflow_dispatch`).
 - Étapes : `uv venv` + `uv sync --no-install-project --locked` (échoue si `uv.lock` est périmé : régénérer le lock avec `uv lock` à chaque changement de `pyproject.toml`), libs système Qt (apt), `compileall -q src`, `pyflakes src`, `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests/ -q`.
 - Le lint porte sur `src/` uniquement (`tests/` a des warnings pyflakes pré-existants, hors scope). Les tests Qt offscreen se skippent proprement si les libs Qt sont absentes.
