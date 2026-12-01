@@ -537,8 +537,8 @@ Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisa
 TSK02 (scaffolding `src/`/`tests/`), alignement de la description TSK05 à sa reprise, push des
 commits locaux sur demande, puis PR dev → main et merge (à la charge de l'utilisateur).
 
-**Fin de séance du 01/12/2026** : 3 commits locaux sur `dev`, non pushés (`5a57409` workflow CI
-déclenché sur PR dev → main uniquement, `0d30122` alignement AGENTS.md §CI, logs de séance ; push
-sur `origin/dev` sur demande explicite de l'utilisateur). Alignement de la description TSK05
+**Fin de séance du 01/12/2026** : push des 3 commits sur `origin/dev` effectué sur demande
+explicite de l'utilisateur (`01d50ec..0fbbf08` : `5a57409` workflow CI déclenché sur PR dev → main
+uniquement, `0d30122` alignement AGENTS.md §CI, logs de séance). Alignement de la description TSK05
 (déclenchement + badge README) acté pour le traitement de la tâche TSK05. **Prochaine séance :
 TSK02** (scaffolding). Blocages ouverts inchangés : B3, B4, B5, B6.
