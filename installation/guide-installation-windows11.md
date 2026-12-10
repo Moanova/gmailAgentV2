@@ -19,7 +19,7 @@
 | Git | Oui pour cloner le dépôt | [git-scm.com/download/win](https://git-scm.com/download/win) (installer « Git from the command line » dans le PATH) |
 | uv (gestionnaire Python/env) | Oui pour l'outillage du dépôt | PowerShell : `powershell -c "irm https://astral.sh/uv/install.ps1 \| iex"` |
 | Python 3.14 | Non (uv le fournit) | `uv venv` télécharge automatiquement l'interpréteur épinglé dans `.python-version` (3.14) |
-| Mistral CLI + bun | **Optionnel** (scaffolding/dev/déploiement en local) | Installateur PowerShell sur [mistral.ai/cli](https://mistral.ai/cli) ; pré-requis git + bun — bun natif Windows : `powershell -c "irm bun.sh/install.ps1 \| iex"`, ou laisser l'installeur du CLI installer bun (`MISTRAL_INSTALL_BUN=1`) |
+| Mistral CLI + bun | **Optionnel** (scaffolding/dev/déploiement en local) | **Pas de version Windows native** (doc officielle : macOS/Linux uniquement) — installer dans **WSL2** (voir §6) : `curl -fsSL https://mistral.ai/cli/install.sh \| bash` ; pré-requis git + bun dans WSL, laisser l'installeur installer bun (`MISTRAL_INSTALL_BUN=1`) |
 | Docker Desktop | **Optionnel** (uniquement pour `mistral dev` avec Postgres locale) | voir §5 |
 
 ## 2. Cloner le dépôt
@@ -60,9 +60,12 @@ venv sont dans `.venv\Scripts\` (pas `.venv/bin/`).
 > Le développement effectif se fait dans Vibe Code Web ; cette section ne sert que pour un usage
 > local ponctuel. Le CLI du bac à sable se déploie **par clé API** ; en local, `mistral login`
 > ouvre le navigateur en SSO avec le même compte que la console.
+>
+> Sous Windows 11, le CLI n'existe pas en natif (macOS/Linux uniquement) : toutes les commandes
+> `mistral ...` de cette section s'exécutent **dans le shell WSL2** (WSL2 installé selon §6).
 
-```powershell
-# installer le CLI (voir §1), puis :
+```bash
+# installer le CLI (voir §1, dans WSL2), puis :
 mistral login                  # SSO navigateur, même compte que console.mistral.ai
 mistral context show           # affiche l'organisation et le workspace actifs (défaut OK si un seul)
 mistral --version
@@ -106,13 +109,15 @@ Sur un PC standard sous Windows 11, c'est possible :
 - [ ] `git --version`, clone OK sur la branche `dev`
 - [ ] `uv --version`, `uv venv` + `uv sync --no-install-project` OK, `.venv\Scripts\python.exe --version` = 3.14.x
 - [ ] `pytest tests/ -q` passe (une fois `tests/` créé)
-- [ ] (optionnel) `mistral --version`, `mistral login` OK, `mistral context show` affiche la bonne org/workspace
+- [ ] (optionnel, dans WSL2) `mistral --version`, `mistral login` OK, `mistral context show` affiche la bonne org/workspace
 - [ ] (optionnel) `docker info` OK si `mistral dev` souhaité
 
 ## 9. Dépannage
 
 - `uv`/`mistral`/`bun` non reconnus après installation → ouvrir un **nouveau** terminal (le PATH
   n'est pris en compte que dans les nouvelles fenêtres) ;
+- `mistral` introuvable sous Windows natif → normal : le CLI est macOS/Linux uniquement, l'utiliser
+  dans WSL2 (§6) ;
 - `wsl --install` échoue → vérifier que la virtualisation est activée dans le BIOS/UEFI et que
   Windows 11 est à jour ;
 - `docker info` échoue → Docker Desktop pas démarré, ou backend WSL2 non sélectionné dans les
