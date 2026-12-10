@@ -542,3 +542,66 @@ explicite de l'utilisateur (`01d50ec..0fbbf08` : `5a57409` workflow CI déclench
 uniquement, `0d30122` alignement AGENTS.md §CI, logs de séance). Alignement de la description TSK05
 (déclenchement + badge README) acté pour le traitement de la tâche TSK05. **Prochaine séance :
 TSK02** (scaffolding). Blocages ouverts inchangés : B3, B4, B5, B6.
+
+---
+
+## Séance du 10/12/2026 — appropriation : installation de l'environnement de travail (poste Windows 11, TSK01)
+
+### Contexte
+
+Séance d'appropriation entièrement consacrée au guide `installation/guide-installation-windows11.md`
+(fil conducteur), en questions/réponses : pré-requis, uv, Mistral CLI + bun, WSL2, Docker/conteneurs,
+composants hébergés (Mistral Cloud) vs poste local, dev local (`mistral dev`) vs build/déploiement
+(par commit). Aucune conception ni implémentation. L'utilisateur a ensuite installé les outils sur
+son poste Windows 11.
+
+### Réponses actées / points clés
+
+- **Mistral CLI** : outil Studio (binaire unique `mistral` ; `dev`/`deploy`/`init` = sous-commandes),
+  **macOS/Linux uniquement** selon la doc officielle (`curl -fsSL https://mistral.ai/cli/install.sh |
+  bash`) — **pas de version Windows native** (contrairement à ce qu'indiquait le guide) → sur
+  Windows 11, l'utiliser dans **WSL2**. bun existe en natif Windows mais sert surtout côté WSL pour
+  le CLI (`MISTRAL_INSTALL_BUN=1`).
+- **Docker** : Docker Desktop installé sur Windows avec **backend WSL2** ; le CLI `docker` est alors
+  disponible dans WSL ; les conteneurs (ex. Postgres `mistral-dev-*` de `mistral dev`) tournent dans
+  la VM WSL2. `docker info` en erreur = Docker Desktop arrêté ou intégration WSL de la distro
+  désactivée. Déploiement = build des Dockerfiles du commit poussé sur Mistral Cloud (pas de Docker
+  local requis).
+- **WSL2** = environnement Linux isolé : les outils utilisés depuis WSL s'y installent (git, uv via
+  `curl -LsSf https://astral.sh/uv/install.sh | sh`, CLI). Le venv Windows (`.venv\Scripts\`) et le
+  venv WSL (`.venv/bin`) sont distincts ; l'activation du venv n'est pas requise avec uv (`uv sync`
+  cible le `.venv` du projet ; nom custom via `UV_PROJECT_ENVIRONMENT`).
+- **Tests unitaires** du dépôt : poste Windows + venv, sans Postgres/Docker/WSL (mocks). WSL +
+  Docker uniquement pour `mistral dev` en local.
+- **Composants v2** : tous hébergés sur Mistral Cloud (API FastAPI, worker workflows, frontend
+  tanstack-start, Postgres applicative, agents managés, connecteur Gmail, Secrets Manager,
+  triggers) ; le poste local n'héberge rien en production.
+
+### Actions réalisées
+
+- `installation/guide-installation-windows11.md` corrigé (§1 pré-requis, §5 commandes CLI en WSL2,
+  §8 checklist, §9 dépannage) : commit `ae7bcca`, push `origin/dev` sur demande explicite.
+- Poste utilisateur installé et vérifié : git 2.53.0 (WSL), uv 0.13.13 (WSL) + uv 0.13.5 (Windows),
+  Python 3.14.6 dans `.venv` Windows, `.venv-wsl` créé, `mistral v0.23` (contexte TSC | Général),
+  Docker Desktop 29.10.1 fonctionnel (`docker info` OK, noyau WSL2).
+- Kanban : description TSK01 corrigée (CLI dans WSL2, plus d'« installateur PowerShell ») et
+  **TSK01 déplacée en « Terminé »** ; fiche `docs/projet/tasks/TSK01_prerequis_compte_outillage.md`
+  : historique « 10/12/2026 : En cours → Terminé ».
+- SESSIONS.md : cette entrée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | TSK01 passée en **Terminé** | Pré-requis satisfaits (compte pro/rôles admin+dev, clé service account dans le Secrets Manager, outillage bac à sable Vibe Code Web, guide Windows 11 livré et corrigé) ; le premier `mistral deploy` par clé API reste à valider en TSK03 |
+| D2 | Guide + kanban corrigés : Mistral CLI = WSL2 sous Windows 11, pas de build Windows natif | Doc officielle mistral.ai (macOS/Linux x64/arm64 uniquement), vérifiée le 10/12/2026 |
+
+### Blocages
+
+Aucun nouveau (B3–B6 inchangés dans `BLOCKERS.md`).
+
+### État en fin de séance
+
+Commits poussés sur `origin/dev` sur demande explicite de l'utilisateur (`ae7bcca` guide corrigé ;
+commit de fin de séance kanban/fiche/SESSIONS). **Prochaine séance : TSK02** (scaffolding
+`mistral init --preset app` dans le bac à sable Vibe Code Web).

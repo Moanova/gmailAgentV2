@@ -42,3 +42,6 @@ agent) — le poste utilisateur n'a besoin que d'un navigateur.
 ## Historique
 
 - 30/11/2026 : À faire → **En cours**.
+- 10/12/2026 : **En cours → Terminé** (séance d'appropriation installation poste Windows 11 :
+  pré-requis compte/rôles, clé service account, outillage bac à sable et guide d'installation
+  satisfaits ; le premier `mistral deploy` par clé API reste à valider en TSK03).

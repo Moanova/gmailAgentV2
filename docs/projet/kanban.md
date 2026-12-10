@@ -55,11 +55,11 @@ TSK27
 TSK28
 
 ## En cours
-TSK01
 
 ## En revue
 
 ## Terminé
+TSK01
 
 ## Annulé
 
@@ -74,9 +74,10 @@ TSK27–TSK28 = phase 10.
 
 ## TSK01 — Phase 1 : Pré-requis compte et outillage
 Vérifier le plan incluant les Apps et l'organisation/workspace Studio (rôles : Workspace Admin
-pour les secrets) ; installer le **Mistral CLI** (+ bun, git) — sur Windows 11, installateur
-PowerShell de `mistral.ai/cli` (le `curl|bash` des docs est macOS/Linux), bun requis
-(`powershell -c "irm bun.sh/install.ps1|iex"` ou `MISTRAL_INSTALL_BUN=1`) ; `mistral login` (SSO
+pour les secrets) ; installer le **Mistral CLI** (+ bun, git) — le CLI est macOS/Linux uniquement
+(doc officielle), donc sur Windows 11 l'installer dans **WSL2**
+(`curl -fsSL https://mistral.ai/cli/install.sh | bash`, bun via `MISTRAL_INSTALL_BUN=1`) ;
+`mistral login` (SSO
 navigateur, même compte que l'UI Studio ; contexte par défaut OK) ; créer une clé API de
 **service account** (recommandé par la gouvernance) pour les workloads, stockée dans le Secrets
 Manager (expiration/rotation différées possibles ; valeur jamais copiée hors Secrets Manager).
