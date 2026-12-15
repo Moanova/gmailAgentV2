@@ -59,12 +59,17 @@ TSK07
 TSK08
 TSK09
 TSK10
+TSK13
 
 ## En revue
 TSK02
 TSK03
 TSK04
 TSK05
+TSK11
+TSK12
+TSK14
+TSK15
 
 ## Terminé
 TSK01
@@ -169,7 +174,7 @@ Dépend de : #TSK02
 ## TSK12 — Phase 3 : Résolution runtime des libellés
 Clé logique → `labelId` via `list_labels` (cache par run, création si absent), normalisation NFC
 à la lecture (D6).
-Dépend de : #TSK11, #TSK14
+Dépend de : #TSK11, #TSK14, #TSK15
 
 ## TSK13 — Phase 3 : API/UI admin de configuration
 Édition des libellés et settings avec historique (`config_history`), endpoint de migration de

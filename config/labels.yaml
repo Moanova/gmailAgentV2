@@ -1,0 +1,24 @@
+# Registre initial des libellés (seed embarqué, D2/D13). Clé logique -> libellé physique.
+# Normalisation D6 : NFC, préfixe Agent/, casse minuscule avec accents conservés, <= 225 car.
+libelles:
+  classification.a-repondre:
+    libelle: "Agent/pour-réponse"
+    description: "Message nécessitant une réponse de l'utilisateur"
+  classification.information:
+    libelle: "Agent/information"
+    description: "Information à lire, sans action requise"
+  classification.notification:
+    libelle: "Agent/notification"
+    description: "Notification automatique (réseaux, alertes)"
+  suivi.traite:
+    libelle: "Agent/traité"
+    description: "Message traité par le pipeline"
+  suivi.doublon:
+    libelle: "Agent/doublon"
+    description: "Doublon détecté (étape 5, hors périmètre initial D8)"
+  suivi.valide-spam:
+    libelle: "Agent/valide-spam"
+    description: "Spam validé comme tel"
+  suivi.spam-confirme:
+    libelle: "Agent/spam-confirmé"
+    description: "Spam confirmé par l'utilisateur"

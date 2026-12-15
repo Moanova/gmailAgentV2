@@ -1056,3 +1056,133 @@ Aucun.
 
 3 commits locaux non poussés (TSK08 fb3d349, TSK09 6feae0b, TSK10). **Phase 2 terminée** côté
 implémentation (TSK08–TSK10). Prochaine : **TSK11** (schéma Postgres + seed, phase 3).
+
+---
+
+## Séance du 15/12/2026 (13) — TSK11 : schéma Postgres + seed (TDD)
+
+### Contexte
+
+TSK08–TSK10 poussés (`4b6e321`). TSK11 : schéma Postgres + seed embarqué. Libellés initials
+fournis par l'utilisateur.
+
+### Actions réalisées
+
+- **TDD** : 6 tests d'abord (`test_app_seed.py`, SQLite in-memory) → modèles/seed/migration ensuite.
+- `config/labels.yaml` (7 libellés, préfixe Agent/, NFC) + `config/settings.yaml`
+  (retention_runs_jours=90).
+- `db/models/gmailagent.py` : 7 tables (libelles, settings, config_history, runs, checkpoints,
+  rapports, metriques), FK vers runs. Migration alembic `0001_gmailagent_app_tables`.
+- `db/seed.py` : seed idempotent (insert-only) depuis config/.
+- Suite CI **68 passed** ; pyflakes/compileall OK ; pyyaml ajouté au package db ; cible CI ajoutée.
+- Kanban : TSK11 → **En cours** ; fiche créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Tests PG-only du scaffolding exclus des cibles CI | nécessitent une vraie Postgres ; non liés à TSK11 |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit local (TSK11), non poussé. Prochaine tâche : **TSK12** (résolution runtime des
+libellés clé → labelId via list_labels).
+
+---
+
+## Séance du 15/12/2026 (14) — TSK14 en revue (connecteur gmail déjà authentifié) + TSK15 couche outils (TDD)
+
+### Contexte
+
+Vérification TSK14 via MCP : connecteur `gmail` actif et authentifié (consentement déjà fait),
+15 outils exposés (allow-list présent). TSK14 → En revue. Ordre révisé acté : TSK15 avant
+TSK12 (TSK12 consomme list_labels/create_label de la couche outils) — dépendance #TSK15 ajoutée
+sur TSK12 dans le kanban.
+
+### Actions réalisées
+
+- **TDD** TSK15 : 7 tests d'abord (mock `FauxConnecteur`) puis `apps/worker/src/worker/tools.py`
+  (`OutilsGmail` : allow-list 5 outils, requête `search_threads` imposée `in:unread` D54,
+  dry-run journalisé sans exécution règle E, plafond anti-boucle 500, cache list_labels par run).
+- 7 tests passés ; suite **75 passed** ; pyflakes OK.
+- Kanban : TSK14 → En revue, TSK15 → En cours ; fiche TSK15 créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | TSK15 avant TSK12 | TSK12 consomme list_labels/create_label fournis par la couche outils |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+2 commits locaux non poussés (TSK11 6b964d7, TSK15). Prochaine tâche : **TSK12** (résolution
+runtime des libellés via la couche outils).
+
+---
+
+## Séance du 15/12/2026 (15) — TSK12 : résolution runtime des libellés (TDD)
+
+### Contexte
+
+TSK15 faite (1487472, local). TSK12 : clé logique → labelId via list_labels, cache par run,
+création si absent, NFC (D6).
+
+### Actions réalisées
+
+- **TDD** : 7 tests d'abord (`FauxListage`) puis package `packages/py/labels` :
+  `ResolveurLibelles` (cache par run, création si absent, NFC à la lecture, SPAM/INBOX en dur,
+  validation préfixe `Agent/`).
+- 7 tests passés ; suite **82 passed** ; pyflakes/compileall OK ; cible CI `packages/py/labels/tests`.
+- Kanban : TSK12 → En cours, dép. #TSK15 ajoutée ; fiche créée.
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+3 commits locaux non poussés (TSK11 6b964d7, TSK15 1487472, TSK12). Prochaine : **TSK13**
+(API/UI admin de configuration).
+
+---
+
+## Séance du 15/12/2026 (16) — TSK13 : API admin de configuration (TDD) + push de tous les commits
+
+### Contexte
+
+TSK11/TSK12/TSK15 passées en En revue (implémentation+tests faits). TSK13 : API admin
+(libellés/settings + historique + migration). L'utilisateur demande de pousser tous les
+changements à la fin.
+
+### Actions réalisées
+
+- **TDD** TSK13 : 5 tests d'abord (`test_admin.py`) puis service `api/admin/service.py` +
+  routes `api/routers/api/admin/route.py` (groupe `admin`, caller requis → 401 sans session).
+  CRUD libelles/settings avec écriture `config_history`, endpoint migrer (update_label Gmail +
+  table + historique), `response_model` typés (test_routes du scaffolding).
+- Suite complète **87 passed** ; pyflakes/compileall OK.
+- Push de tous les commits locaux sur `origin/dev` (TSK11, TSK15, TSK12, TSK13).
+- Kanban : TSK11/TSK12/TSK15 → En revue, TSK13 → En cours ; fiches créées.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Groupe de routes `admin` avec `dependencies` caller-requis | auth plateforme (gateway), fail-closed du file-based routing |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Tout est poussé sur `origin/dev`. Phase 3 terminée côté implémentation (TSK11–TSK13).
+Prochaine : **TSK16** (définitions des agents managés, phase 5).
