@@ -947,3 +947,41 @@ B3 levé. Aucun ouvert.
 
 Commit **local uniquement** (pas de push, per instruction utilisateur). TSK07 en cours, en
 attente de validation utilisateur.
+
+---
+
+## Séance du 15/12/2026 (10) — TSK08 : package contracts (modèles Pydantic + enveloppe meta)
+
+### Contexte
+
+TSK07 poussée (`ec324c5`). Début phase 2 (TSK08) : modèles Pydantic + enveloppe meta.
+
+### Actions réalisées
+
+- Package `packages/py/contracts` créé (pyproject uv_build, membre du workspace via
+  `packages/py/*`) : `Meta` (run_id str, etape, agent, timestamp UTC), `MessageLu`,
+  `MessageClasse` (categorie clé logique, urgence, message_id_rfc, empreinte SHA-256),
+  `SyntheseSpam`/`SyntheseClassification`/`SyntheseEtape` (discriminator `agent`), `ResumeRun`,
+  `RapportFinal`. Adapté de la v1 (`agent_contracts.py`) : agents spam+classification seulement
+  (suppression hors périmètre D2), run_id en str (execution_id Studio).
+- 8 tests unitaires (round-trip JSON, extra=forbid, patterns, discriminator, validateurs) :
+  **8 passed** ; suite complète 39 passed ; pyflakes/compileall OK.
+- `uv.lock` régénéré (membre contracts) ; cibles pytest CI + AGENTS.md mises à jour
+  (`packages/py/contracts/tests`).
+- Kanban : TSK08 → **En cours** ; fiche créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | run_id en `str` (pas UUID) | en v2, run_id = execution_id Studio (chaîne), pas un UUID |
+| D2 | Package dédié `contracts` dans `packages/py/` | contrats partagés api/worker, membre du workspace uv |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit **local** (pas de push, per instruction). Prochaine tâche : **TSK09** (schémas JSON
+stricts dynamiques depuis le registre de libellés).
