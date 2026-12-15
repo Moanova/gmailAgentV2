@@ -39,3 +39,7 @@ via des sessions one-shot annulées en fin de run (TSK17).
 ## Historique
 
 - 15/12/2026 : créée en En cours (bloqueur TSK28 constaté en recette).
+- 15/12/2026 (fin de séance) : correctif `executer` commité (`0e83cbb`) ; TSK28 déplacée en
+  **En revue** à la demande de l'utilisateur (les tâches seront validées en batch quand
+  l'app sera testable en conditions réelles). Prochaine séance : déploiement des agents
+  `agents/` puis `ServiceAgents` prod, pour débloquer le dry-run réel.

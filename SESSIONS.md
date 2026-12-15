@@ -1604,3 +1604,25 @@ spam/classification du projet standalone `agents/` n'ont pas été déployés (s
 Créée directement en En cours (bloqueur recette TSK28). Fiche TSK30 rédigée avec la répartition :
 code/TDD/env/commits/déploiement app = moi (avec feu verts) ; utilisateur = feu verts +
 confirmation du rattachement du connecteur Gmail aux agents déployés.
+
+---
+
+## Séance du 15/12/2026 (39) — Fin de séance : recette TSK28 en pause, kanban réorganisé, push final
+
+### Travaux de la séance
+
+- Diagnostic recette TSK28 (dry-run réel) : 401 « Invalid API Key » → secret `MISTRAL_API_KEY`
+  rechargé par redéploiement (les secrets sont injectés au démarrage des modules, pas à chaud) ;
+  `db.engine` : moteur sync psycopg + `session()` + renommage `ssl`→`sslmode` (3 correctifs) ;
+  lanceur workflows branché (`LanceurWorkflows`, POST /api/runs démarre `run-tri`) ; bug
+  `AppelsAgents.executer()` corrigé (TDD, suite CI 122 passed).
+- **TSK30 créée** (bloqueur recette) : déploiement des agents managés spam/classification +
+  `ServiceAgents` prod du worker.
+- Kanban : TSK28 passée de « À faire » en « En revue » (validation en batch quand l'app sera
+  testable en conditions réelles, per demande utilisateur).
+
+### État en fin de séance
+
+Commits locaux poussés. **Prochaine séance** : TSK30 — déployer le projet `agents/` (clone
+standalone, feu vert utilisateur requis), implémenter le `ServiceAgents` prod (TDD), puis
+relancer le dry-run réel (TSK28).
