@@ -1598,3 +1598,9 @@ Suite CI **122 passed**, pyflakes OK. Commit local.
 le vrai service d'appel des agents managés n'a jamais été implémenté, et les agents
 spam/classification du projet standalone `agents/` n'ont pas été déployés (seul l'agent générique
 `apps/agent` est enregistré).
+
+## Séance du 15/12/2026 (38) — TSK30 créée : branchement des agents managés spam/classification
+
+Créée directement en En cours (bloqueur recette TSK28). Fiche TSK30 rédigée avec la répartition :
+code/TDD/env/commits/déploiement app = moi (avec feu verts) ; utilisateur = feu verts +
+confirmation du rattachement du connecteur Gmail aux agents déployés.

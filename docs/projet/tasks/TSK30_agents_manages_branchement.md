@@ -1,0 +1,41 @@
+# TSK30 — Branchement des agents managés spam/classification (fiche)
+
+Bloqueur recette TSK28, créé le 15/12/2026 directement en **En cours**. Dépend de : #TSK16, #TSK17.
+
+## Objectif
+
+Rendre le run `run-tri` exécutable de bout en bout en production : le worker doit appeler les
+agents managés `spam` et `classification` (définis dans le projet standalone `agents/`, TSK16)
+via des sessions one-shot annulées en fin de run (TSK17).
+
+## Constats au 15/12/2026
+
+- `worker/workflows/run_tri.py::_construire_deps` passe `service=None` à `AppelsAgents` →
+  `AttributeError` en prod à l'étape 1 (corrigé pour la méthode `executer`, mais le service
+  reste à brancher).
+- Les agents `spam`/`classification` du projet `agents/` **n'ont pas été déployés** : le CLI
+  refuse de déployer depuis le dépôt app ; il faut un clone standalone. Seul l'agent générique
+  `apps/agent` (`agent-github-moanova-gmailagentv2-agent`) est enregistré.
+
+## Sous-tâches
+
+- [ ] Déployer le projet `agents/` (spam + classification) en agents managés (clone standalone
+  hors dépôt app, `mistral agents deploy` / `agents deploy`) ; récupérer les IDs/noms
+- [ ] Variables d'env des identifiants d'agents (Secrets/env du worker)
+- [ ] **TDD** : tests du `ServiceAgents` de prod (fake client SDK : création session, run,
+  cancel ; mapping nom d'agent → agent_id)
+- [ ] Implémentation `ServiceAgents` prod dans le worker (sessions one-shot via l'API Agents,
+  cancel en `finally` — cf. `agents_client.executer_synthese`)
+- [ ] `_construire_deps` branche le vrai service
+- [ ] Push + `mistral deploy` + relance du dry-run réel (TSK28)
+
+## Répartition
+
+- **Agent (moi)** : code (TDD), env, commits, push sur instruction, `mistral deploy`, clone
+  standalone + déploiement des agents (avec ton feu vert, action plateforme).
+- **Utilisateur** : feu verts (push, déploiements), et confirmation que le connecteur Gmail
+  est bien rattaché aux agents déployés (consentement déjà donné pour l'app).
+
+## Historique
+
+- 15/12/2026 : créée en En cours (bloqueur TSK28 constaté en recette).
