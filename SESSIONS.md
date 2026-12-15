@@ -1340,3 +1340,25 @@ Phase 6 poussée (205be87). TSK21 (phase 7) : API runs/rapports + métriques.
 ### État en fin de séance
 
 Commit local TSK21, non poussé. Prochaine : **TSK22** (frontend supervision) ou push groupé.
+
+---
+
+## Séance du 15/12/2026 (23) — TSK22 : frontend supervision des runs (TDD front)
+
+### Contexte
+
+TSK21 fait (39979d2, local). TSK22 : pages de supervision (phase 8).
+
+### Actions réalisées
+
+- **TDD** : 6 tests d'abord (`apps/web/src/runs/api.test.ts`, bun test + fetch mocké) puis
+  `runs/api.ts` (listerRuns/getRapport/lancerRun/annulerRun via /api).
+- Pages tanstack-start : `/runs/` (liste + formulaire mode + annuler) et `/runs/$runId`
+  (détail rapport + annuler).
+- 6 tests front passés ; `bun run build` OK. Le test `root-screens.test.tsx` en échec est
+  **pré-existant** (vérifié sur commit antérieur via stash).
+- Fiche TSK22 créée.
+
+### État en fin de séance
+
+2 commits locaux non poussés (TSK21 39979d2, TSK22). Prochaine : **TSK23** (page admin) ou push groupé.
