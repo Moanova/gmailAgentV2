@@ -73,3 +73,13 @@ exclude = ["apps/web"]
 "mistralai-capabilities-deployment-apps" = false
 "mistralai-capabilities-base-core" = false
 "mistralai-capabilities-backend-fastapi" = false
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pyflakes>=3",
+    "pytest-asyncio>=0.25",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"

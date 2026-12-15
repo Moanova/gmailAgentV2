@@ -817,3 +817,41 @@ Aucun. Reste : constat d'une CI verte sur PR dev→main (à l'ouverture de la PR
 
 Commit poussé sur `origin/dev`. **Prochaines tâches** : TSK06 (doc dev local) ou TSK07
 (alignement AGENTS.md/pyproject, B3).
+
+---
+
+## Séance du 15/12/2026 (6) — TSK05 : fix CI après 1er run en PR (pyflakes/pytest manquants, pytest-asyncio)
+
+### Contexte
+
+PR dev→main ouverte par l'utilisateur : CI lancée, échec sur `pyflakes` (« No module named
+pyflakes »). Diagnostic : depuis TSK02, le `pyproject.toml` workspace app n'avait plus de groupe
+dev → pyflakes/pytest absents du `uv.lock`.
+
+### Actions réalisées
+
+- `pyproject.toml` : groupe `dev` restauré (`pytest>=8`, `pyflakes>=3`, `pytest-asyncio>=0.25`)
+  + `[tool.pytest.ini_options] asyncio_mode = "auto"` (tests async du scaffolding sans marqueur) ;
+  `uv lock` régénéré (121 paquets).
+- Workflow CI ajusté et validé localement (31 passed, pyflakes OK, compileall OK) :
+  - `uv sync --locked` (au lieu de `--no-install-project`) puis `uv run --all-packages --locked --no-sync`
+    pour rendre les packages du workspace (`api`, `worker`, …) importables ;
+  - lint `pyflakes apps/api/src apps/worker/src` (packages/py = code généré avec warnings, hors scope) ;
+  - pytest `tests apps/api/tests apps/worker/tests --ignore=apps/api/tests/test_metrics.py`
+    (3 tests dépendent de la fixture `metric_reader` fournie par la testing capability, non installée).
+- Commit + push sur `origin/dev` → la PR se resynchronise automatiquement.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | `pytest-asyncio` + `asyncio_mode=auto` | tests async du scaffolding sans marqueur |
+| D2 | `--ignore=apps/api/tests/test_metrics.py` en CI | fixture `metric_reader` = testing capability non installée ; à retirer si la capability est ajoutée |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit poussé. CI de la PR à re-vérifier (doit être verte).
