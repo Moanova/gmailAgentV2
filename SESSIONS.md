@@ -1056,3 +1056,38 @@ Aucun.
 
 3 commits locaux non poussés (TSK08 fb3d349, TSK09 6feae0b, TSK10). **Phase 2 terminée** côté
 implémentation (TSK08–TSK10). Prochaine : **TSK11** (schéma Postgres + seed, phase 3).
+
+---
+
+## Séance du 15/12/2026 (13) — TSK11 : schéma Postgres + seed (TDD)
+
+### Contexte
+
+TSK08–TSK10 poussés (`4b6e321`). TSK11 : schéma Postgres + seed embarqué. Libellés initials
+fournis par l'utilisateur.
+
+### Actions réalisées
+
+- **TDD** : 6 tests d'abord (`test_app_seed.py`, SQLite in-memory) → modèles/seed/migration ensuite.
+- `config/labels.yaml` (7 libellés, préfixe Agent/, NFC) + `config/settings.yaml`
+  (retention_runs_jours=90).
+- `db/models/gmailagent.py` : 7 tables (libelles, settings, config_history, runs, checkpoints,
+  rapports, metriques), FK vers runs. Migration alembic `0001_gmailagent_app_tables`.
+- `db/seed.py` : seed idempotent (insert-only) depuis config/.
+- Suite CI **68 passed** ; pyflakes/compileall OK ; pyyaml ajouté au package db ; cible CI ajoutée.
+- Kanban : TSK11 → **En cours** ; fiche créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Tests PG-only du scaffolding exclus des cibles CI | nécessitent une vraie Postgres ; non liés à TSK11 |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit local (TSK11), non poussé. Prochaine tâche : **TSK12** (résolution runtime des
+libellés clé → labelId via list_labels).
