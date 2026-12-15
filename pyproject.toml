@@ -3,6 +3,7 @@ name = "app-workspace"
 version = "0.0.1"
 requires-python = ">=3.12,<3.15"
 dependencies = [
+    "mistralai-capabilities-backend-agents==0.1.88",
     "mistralai-capabilities-backend-fastapi==0.1.88",
     "mistralai-capabilities-backend-workflows==0.1.88",
     "mistralai-capabilities-base-core==0.1.88",
@@ -55,6 +56,8 @@ required-environments = [
 # "contracts" collides with a PyPI package of the same name: bind it explicitly to the
 # workspace member so uv never resolves it from an index.
 contracts = { workspace = true }
+validation = { workspace = true }
+labels = { workspace = true }
 
 # Globs, not an enumeration, so the member set follows capability selection with no hand-editing. A
 # capability's published `package/py` toolkit is not a member: the CLI wires selected toolkits into
@@ -63,6 +66,7 @@ contracts = { workspace = true }
 [tool.uv.workspace]
 members = [
     "apps/*",
+    "apps/agent",
     "apps/api",
     "apps/worker",
     "packages/py/*",
@@ -71,6 +75,7 @@ members = [
 exclude = ["apps/web"]
 
 [tool.uv.exclude-newer-package]
+"mistralai-capabilities-backend-agents" = false
 "mistralai-capabilities-feature-observability" = false
 "mistralai-capabilities-backend-workflows" = false
 "mistralai-capabilities-deployment-apps" = false

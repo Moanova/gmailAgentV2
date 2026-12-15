@@ -1186,3 +1186,137 @@ Aucun.
 
 Tout est poussé sur `origin/dev`. Phase 3 terminée côté implémentation (TSK11–TSK13).
 Prochaine : **TSK16** (définitions des agents managés, phase 5).
+
+---
+
+## Séance du 15/12/2026 (17) — TSK16 : définitions des agents managés (TDD)
+
+### Contexte
+
+TSK13 poussée (`b3370f4`). TSK16 : prompts versionnés + sortie strict + enums dynamiques + deploy.
+
+### Actions réalisées
+
+- **TDD** : 5 tests d'abord (`agents_def/tests/test_definitions.py`) puis package
+  `agents-def` : prompts `spam.md`/`classification.md` (v1 adaptés v2), `lister_agents()` avec
+  schéma strict (TSK09) + enums dynamiques depuis `config/labels.yaml` + `output_model`.
+- Projet agent `agents/` (hors workspace, path dep) : `spam.py`/`classification.py` instanciant
+  `agents.Agent` (SDK `mistralai-agents>=1.1`, `output_type=classe Pydantic`,
+  `connectors=[agents.connector("gmail")]`) — chargement vérifié. Capability `backend/agents`
+  ajoutée à l'app (module `apps/agent`).
+- Suite **92 passed** ; pyflakes/compileall OK ; CI cible agents_def.
+- **Report** : `mistral agents deploy` refuse dans le repo app (détecte mistral.json kind=app) →
+  déploiement effectif des 2 agents managés reporté à TSK17 (clone standalone du projet agents/).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Définitions dans package `agents-def` + projet `agents/` séparé | versionné avec le code (D4) ; le CLI agents exige un projet hors app |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit local (TSK16), non poussé. Prochaine : **TSK17** (intégration agents dans le worker +
+deploy effectif).
+
+---
+
+## Séance du 15/12/2026 (18) — TSK17 : intégration agents dans le worker (TDD)
+
+### Contexte
+
+TSK16 committée localement (b6463a9). TSK17 : appels agents depuis le worker, sessions one-shot +
+cancel, retry backoff.
+
+### Actions réalisées
+
+- **TDD** : 4 tests d'abord (`test_agents_client.py`, mocks) puis
+  `apps/worker/src/worker/agents_client.py` : `executer_synthese()` (session one-shot, `cancel()`
+  en finally même en erreur, retry 3x backoff exponentiel+jitter base 2 s sur 429/5xx, parsing
+  JSON + validation C1–C6), Protocols `ServiceAgents`/`SessionAgent` mockables, sleep injectable.
+- Dépendances worker += contracts, validation (+ sources workspace root).
+- Suite **96 passed** ; pyflakes OK.
+- Kanban : TSK15/TSK16 → En revue, TSK17 → En cours ; fiche créée.
+
+### Blocages
+
+Aucun. Deploy effectif des agents toujours reporté (clone standalone de agents/).
+
+### État en fin de séance
+
+Commit local (TSK17), non poussé. Prochaine : **TSK18** (workflow du run de tri, phase 6).
+
+---
+
+## Séance du 15/12/2026 (19) — TSK18 : workflow du run de tri, étapes 0–6 (TDD)
+
+### Contexte
+
+TSK16/TSK17 committées localement. TSK18 : workflow durable du run de tri.
+
+### Actions réalisées
+
+- **TDD** : 3 tests d'abord (`test_run_tri.py`, mocks + SQLite) puis
+  `apps/worker/src/worker/run_tri.py` : `orchestrer_run()` étapes 0–6, checkpoints Postgres,
+  run/rapport/métriques persistés, écritures libellés (dry-run journalisé règle E), rejets
+  C1–C6 → `echec_technique`/`echec_partiel`. Protocols injectables (Outils/Appels/Resolveur).
+- Suite **99 passed** ; pyflakes/compileall OK. Kanban nettoyé (doublons supprimés).
+- Kanban : TSK10/TSK15/TSK17 → En revue, TSK18 → En cours ; fiche créée.
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+3 commits locaux non poussés (TSK16 b6463a9, TSK17 4dbb77a, TSK18). Prochaine : **TSK19**
+(écritures de libellés étapes 2 et 4) ou TSK20.
+
+---
+
+## Séance du 15/12/2026 (20) — TSK19 : écritures de libellés idempotentes (TDD)
+
+### Contexte
+
+TSK18 faite (3074ed9, local). TSK19 : idempotence des écritures + mode reel. Kanban : règle
+« dépendances en revue » ignorée temporairement (passage en revue groupé à la recette réelle,
+instruction utilisateur).
+
+### Actions réalisées
+
+- **TDD** : 3 tests d'abord (`test_ecritures_libelles.py`) puis idempotence dans
+  `_ecrire_libelles` (`run_tri.py`) : lecture des labelIds actuels via `get_message`, seuls les
+  manquants écrits (D11). mode reel exécuté, dry-run journalisé (règle E).
+- Suite **102 passed** ; pyflakes OK. Fiche TSK19 créée.
+
+### État en fin de séance
+
+4 commits locaux non poussés (TSK16 b6463a9, TSK17 4dbb77a, TSK18 3074ed9, TSK19). Prochaine :
+**TSK20** (interruption propre et reprise) pour finir la phase 6.
+
+---
+
+## Séance du 15/12/2026 (21) — TSK20 : interruption propre + reprise (TDD), puis push groupé
+
+### Contexte
+
+TSK19 faite (c17edcd, local). TSK20 pour clôturer la phase 6, puis push de tous les commits
+locaux (instruction utilisateur).
+
+### Actions réalisées
+
+- **TDD** : 2 tests d'abord (reprise depuis checkpoint, interruptre_run) puis dans
+  `run_tri.py` : `orchestrer_run` reprend après le dernier checkpoint (étape spam non rejouée),
+  `interrompre_run` (cancel/terminate, D11).
+- Suite **104 passed** ; pyflakes OK. Fiche TSK20 créée.
+- **Push groupé** de tous les commits locaux sur `origin/dev` : TSK16 (b6463a9), TSK17
+  (4dbb77a), TSK18 (3074ed9), TSK19 (c17edcd), TSK20.
+
+### État en fin de séance
+
+Phase 6 (TSK18–TSK20) terminée côté implémentation, tout poussé. Prochaine phase 7 : **TSK21**
+(API runs/rapports + métriques).

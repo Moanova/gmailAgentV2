@@ -1,0 +1,15 @@
+[project]
+name = "gmailagent-agents"
+version = "0.1.0"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "agents-def",
+    "mistralai>=3.6",
+    "mistralai-agents>=1.1",
+]
+
+[tool.uv.sources]
+agents-def = { path = "../packages/py/agents_def", editable = true }
+
+[tool.uv.workspace]
+# standalone agent project: not a member of the root workspace
