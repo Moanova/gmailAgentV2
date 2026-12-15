@@ -1428,3 +1428,26 @@ préalable : worker actif mais aucun workflow de l'app enregistré → workflow 
 Le schedule `a3df42f0…` (run-tri, `0 7 * * *` UTC, dry-run) est créé mais **mis en pause**
 (`paused: true`) sur demande de l'utilisateur — pas de déclenchement automatique pour l'instant.
 Réactivation via `resume_workflow_schedule` quand souhaité.
+
+---
+
+## Séance du 15/12/2026 (28) — TSK25 (phase 9) : workflow de purge implémenté (TDD), commit local
+
+### Actions réalisées
+
+- **TDD** : 4 tests d'abord dans `apps/worker/tests/test_purge.py` (purge des runs terminés
+  hors rétention en conservant métriques et lignes `runs`, purge de `config_history`, découverte
+  du workflow `purge`, délégation de l'activité).
+- Implémentation : `apps/worker/src/worker/purge.py` (`purger`, rétention
+  `retention_runs_jours` lue dans `settings`, défaut 90 j ; historique 365 j) +
+  `apps/worker/src/worker/workflows/purge.py` (workflow `purge`, sandbox-safe).
+- Suite complète **115 passed**, pyflakes OK. Kanban : TSK25 → En cours. Fiche TSK25 créée.
+- Schedule cron hebdomadaire **non créé** : le workflow `purge` n'est pas encore enregistré
+  côté Studio (`list_workflows` → seul `run-tri`), le code n'étant pas poussé. À créer
+  (`0 3 * * 0` UTC, déploiement worker) puis **mettre en pause** après le push de fin de
+  phase 9 + redéploiement.
+- Commit **local uniquement** (pas de push, instruction utilisateur : push en fin de phase 9).
+
+### État en fin de séance
+
+**Phase 9** : TSK24 et TSK25 faites (non poussées pour TSK25) ; reste TSK26 (observabilité).
