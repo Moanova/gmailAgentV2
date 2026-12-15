@@ -1572,3 +1572,16 @@ attribute 'exec'` dans `lister_runs` — les dépendances FastAPI font `return p
 Retour logs : `invalid connection option "ssl"` (l'URL Postgres managée porte `?ssl=require`,
 paramètre asyncpg ; libpq/psycopg exige `sslmode`). `_to_sync_url` renomme désormais le paramètre
 (tests ajoutés). 14 tests sync OK, suite CI 118 passed, pyflakes OK.
+
+## Séance du 15/12/2026 (36) — Branchement du lanceur workflows (NotImplementedError levé en prod)
+
+`POST /api/runs` levait `NotImplementedError` (`get_lanceur`). Implémentation TDD :
+- `LanceurWorkflows` (`api/runs/service.py`) : `lancer()` démarre une exécution `run-tri` via le
+  SDK (`client.workflows.execute_workflow_async`, `execution_id = run_id`,
+  `deployment_name = WORKFLOWS_DEPLOYMENT_NAME`) ; `annuler()` annule l'exécution
+  (`client.workflows.executions.cancel_workflow_execution_async`). `get_lanceur()` lit
+  `env.workflows.deployment_name`.
+- `POST /runs/{id}/cancel` branche le lanceur : statut Postgres « annulé » + cancel best-effort
+  de l'exécution plateforme.
+- 4 tests ajoutés (démarrage, cancel, lecture de WORKFLOWS_DEPLOYMENT_NAME, cancel via endpoint) ;
+  suite CI **121 passed**, pyflakes OK. Push + deploy faits sur instruction utilisateur.

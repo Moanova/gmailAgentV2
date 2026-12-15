@@ -58,6 +58,6 @@ def post_run(body: LancerRunBody, session: SessionDB, lanceur: LanceurDB) -> Run
 
 
 @router.post("/{run_id}/cancel")
-def post_cancel(run_id: str, session: SessionDB) -> RunOut:
-    r = annuler_run(session, run_id)
+def post_cancel(run_id: str, session: SessionDB, lanceur: LanceurDB) -> RunOut:
+    r = annuler_run(session, lanceur, run_id)
     return RunOut(run_id=r["run_id"], mode="", statut=r["statut"])

@@ -18,14 +18,54 @@ def get_session() -> Session:
 
 
 class LanceurWorkflow(Protocol):
-    """Starts the sorting-run workflow on the worker (mocked in tests)."""
+    """Starts/cancels the sorting-run workflow on the worker (mocked in tests)."""
 
     def lancer(self, run_id: str, mode: str) -> None: ...
+
+    def annuler(self, run_id: str) -> None: ...
+
+
+class LanceurWorkflows:
+    """Production launcher: starts/cancels `run-tri` executions on the app's worker
+    deployment (WORKFLOWS_DEPLOYMENT_NAME), naming each execution with the run_id."""
+
+    def __init__(self, deployment_name: str | None) -> None:
+        self._deployment_name = deployment_name
+
+    def lancer(self, run_id: str, mode: str) -> None:
+        import asyncio
+
+        asyncio.run(self._lancer_async(run_id, mode))
+
+    def annuler(self, run_id: str) -> None:
+        import asyncio
+
+        asyncio.run(self._annuler_async(run_id))
+
+    async def _lancer_async(self, run_id: str, mode: str) -> None:
+        from mistralai_capabilities.workflows import client as workflows_client
+
+        client = await workflows_client.get_client()
+        await client.workflows.execute_workflow_async(
+            workflow_identifier="run-tri",
+            execution_id=run_id,
+            input={"mode": mode, "run_id": run_id},
+            wait_for_result=False,
+            deployment_name=self._deployment_name,
+        )
+
+    async def _annuler_async(self, run_id: str) -> None:
+        from mistralai_capabilities.workflows import client as workflows_client
+
+        client = await workflows_client.get_client()
+        await client.workflows.executions.cancel_workflow_execution_async(execution_id=run_id)
 
 
 def get_lanceur() -> LanceurWorkflow:
     """Production launcher via the app's workflows deployment; overridden in tests."""
-    raise NotImplementedError("branchement workflows (WORKFLOWS_DEPLOYMENT_NAME) en phase 6/7")
+    from env.workflows import env as workflows_env
+
+    return LanceurWorkflows(workflows_env.deployment_name)
 
 
 LanceurDB = Annotated[LanceurWorkflow, Depends(get_lanceur)]
@@ -84,13 +124,18 @@ def lancer_run(session: Session, lanceur: LanceurWorkflow, mode: str = "dry-run"
     return {"run_id": run_id, "mode": mode, "statut": "en_cours"}
 
 
-def annuler_run(session: Session, run_id: str) -> dict[str, Any]:
-    """cancel/terminate (D11): the run is marked cancelled; the workflow is cancelled via the
-    platform API by the caller side."""
+def annuler_run(session: Session, lanceur: LanceurWorkflow, run_id: str) -> dict[str, Any]:
+    """cancel/terminate (D11): the run is marked cancelled in Postgres, then the workflow
+    execution (named with the run_id) is cancelled via the platform API. Best-effort: a run
+    that already finished has no execution to cancel."""
     run = session.get(Run, run_id)
     if run is not None:
         run.statut = "annule"
         run.termine_a = datetime.now(UTC)
         session.add(run)
         session.commit()
+    try:
+        lanceur.annuler(run_id)
+    except Exception:
+        pass  # exécution déjà terminée ou inexistante : le statut Postgres fait foi
     return {"run_id": run_id, "statut": run.statut if run else "inconnu"}

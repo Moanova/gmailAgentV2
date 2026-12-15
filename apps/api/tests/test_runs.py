@@ -27,9 +27,13 @@ def session() -> Session:
 class FauxLanceur:
     def __init__(self) -> None:
         self.lances: list[tuple[str, str]] = []
+        self.annules: list[str] = []
 
     def lancer(self, run_id: str, mode: str) -> None:
         self.lances.append((run_id, mode))
+
+    def annuler(self, run_id: str) -> None:
+        self.annules.append(run_id)
 
 
 @pytest.fixture()
@@ -97,9 +101,78 @@ def test_post_run_mode_invalide(client: TestClient) -> None:
     assert r.status_code in (400, 422)
 
 
-def test_post_cancel(session: Session, client: TestClient) -> None:
+def test_post_cancel(session: Session, client: TestClient, lanceur: FauxLanceur) -> None:
     session.add(Run(run_id="r1", mode="dry-run", statut="en_cours"))
     session.commit()
     r = client.post("/api/runs/r1/cancel")
     assert r.status_code == 200
     assert session.get(Run, "r1").statut == "annule"
+    assert lanceur.annules == ["r1"]
+
+
+class _FauxExecutions:
+    def __init__(self, sink: list) -> None:
+        self._sink = sink
+
+    async def cancel_workflow_execution_async(self, *, execution_id: str, **kwargs) -> None:
+        self._sink.append(("cancel", execution_id))
+
+
+class _FauxWorkflows:
+    def __init__(self, sink: list) -> None:
+        self._sink = sink
+        self.executions = _FauxExecutions(sink)
+
+    async def execute_workflow_async(self, **kwargs) -> None:
+        self._sink.append(("execute", kwargs))
+
+
+class FauxClientWorkflows:
+    def __init__(self) -> None:
+        self.sink: list = []
+        self.workflows = _FauxWorkflows(self.sink)
+
+
+def _patch_client_workflows(monkeypatch, faux: FauxClientWorkflows) -> None:
+    from mistralai_capabilities.workflows import client as wf_client
+
+    async def fake_get_client():
+        return faux
+
+    monkeypatch.setattr(wf_client, "get_client", fake_get_client)
+
+
+def test_lanceur_demarre_run_tri_sur_le_deploiement_worker(monkeypatch) -> None:
+    from api.runs.service import LanceurWorkflows
+
+    faux = FauxClientWorkflows()
+    _patch_client_workflows(monkeypatch, faux)
+    lanceur = LanceurWorkflows("github-moanova-gmailagentv2-worker")
+    lanceur.lancer("r1", "dry-run")
+    kind, kwargs = faux.sink[0]
+    assert kind == "execute"
+    assert kwargs["workflow_identifier"] == "run-tri"
+    assert kwargs["execution_id"] == "r1"
+    assert kwargs["input"] == {"mode": "dry-run", "run_id": "r1"}
+    assert kwargs["wait_for_result"] is False
+    assert kwargs["deployment_name"] == "github-moanova-gmailagentv2-worker"
+
+
+def test_lanceur_annule_l_execution_du_run(monkeypatch) -> None:
+    from api.runs.service import LanceurWorkflows
+
+    faux = FauxClientWorkflows()
+    _patch_client_workflows(monkeypatch, faux)
+    LanceurWorkflows("w").annuler("r1")
+    assert faux.sink == [("cancel", "r1")]
+
+
+def test_get_lanceur_lit_workflows_deployment_name(monkeypatch) -> None:
+    import env.workflows as wenv
+    from api.runs.service import get_lanceur
+
+    monkeypatch.setattr(
+        wenv, "env", wenv.Env(workflows_deployment_name="mon-worker", _env_file=None)
+    )
+    lanceur = get_lanceur()
+    assert lanceur._deployment_name == "mon-worker"
