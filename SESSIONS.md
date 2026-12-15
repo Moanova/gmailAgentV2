@@ -1566,3 +1566,9 @@ Retour logs après 1er redéploiement : `AttributeError: '_GeneratorContextManag
 attribute 'exec'` dans `lister_runs` — les dépendances FastAPI font `return prod_session()`.
 `session()` renvoie donc directement un `sqlmodel.Session` (qui reste un context manager, donc
 `with prod_session()` marche aussi). Test ajouté. Suite CI 118 passed, pyflakes OK.
+
+## Séance du 15/12/2026 (35) — Correctif : paramètre ssl asyncpg → sslmode psycopg dans _to_sync_url
+
+Retour logs : `invalid connection option "ssl"` (l'URL Postgres managée porte `?ssl=require`,
+paramètre asyncpg ; libpq/psycopg exige `sslmode`). `_to_sync_url` renomme désormais le paramètre
+(tests ajoutés). 14 tests sync OK, suite CI 118 passed, pyflakes OK.

@@ -6,6 +6,7 @@ Engines are created lazily so importing this module never opens a connection
 """
 
 import asyncio
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from env.db import env
 from sqlalchemy import create_engine, exc, text
@@ -25,8 +26,18 @@ def _to_sync_url(url: str) -> str:
     """The same database through the sync psycopg driver instead of asyncpg."""
     for prefix in ("postgresql+asyncpg://", "postgresql://", "postgres://"):
         if url.startswith(prefix):
-            return "postgresql+psycopg://" + url[len(prefix) :]
-    return url
+            url = "postgresql+psycopg://" + url[len(prefix) :]
+            break
+    else:
+        return url
+    # asyncpg names the TLS parameter `ssl`; libpq (psycopg) expects `sslmode` and rejects `ssl`.
+    parts = urlsplit(url)
+    params = parse_qsl(parts.query, keep_blank_values=True)
+    ssl = next((v for k, v in params if k == "ssl"), None)
+    rest = [(k, v) for k, v in params if k != "ssl"]
+    if ssl is not None:
+        rest.append(("sslmode", ssl))
+    return urlunsplit(parts._replace(query=urlencode(rest)))
 
 # Keep below the API readiness probe's timeout (3s), or the probe gives up first and a reachable
 # database reads as unready.

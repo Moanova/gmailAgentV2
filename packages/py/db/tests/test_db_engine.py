@@ -238,6 +238,16 @@ def _to_sync_url(url: str) -> str:
         pytest.param("postgresql://u@h/d", "postgresql+psycopg://u@h/d", id="postgresql"),
         pytest.param("postgres://u@h/d", "postgresql+psycopg://u@h/d", id="postgres_alias"),
         pytest.param("sqlite:///x.db", "sqlite:///x.db", id="other_driver_untouched"),
+        pytest.param(
+            "postgresql+asyncpg://u@h/d?ssl=require",
+            "postgresql+psycopg://u@h/d?sslmode=require",
+            id="asyncpg_ssl_param_renamed",
+        ),
+        pytest.param(
+            "postgresql://u@h/d?ssl=require&connect_timeout=5",
+            "postgresql+psycopg://u@h/d?connect_timeout=5&sslmode=require",
+            id="other_params_kept",
+        ),
     ],
 )
 def test_a_database_url_is_normalised_to_the_sync_driver(url: str, expected: str) -> None:
