@@ -737,3 +737,47 @@ Aucun nouveau. B2 levé. Reste TSK04 pour les secrets de l'app.
 
 Commits poussés sur `origin/dev` (`2704e40` fix otel). Commit local en cours (kanban TSK03 →
 revue, fiche, B2 levé, SESSIONS.md). **Prochaine tâche : TSK04** (secrets + config runtime).
+
+---
+
+## Séance du 15/12/2026 (4) — TSK04 : secrets et configuration runtime
+
+### Contexte
+
+TSK03 en revue (déployée). TSK04 : renseigner les secrets de l'app dans Studio (warning
+`unsetEnv` du déploiement : `MISTRAL_API_KEY`, `OTEL_METRICS_ENDPOINT`, `WORKFLOWS_BASE_URL`,
+`WORKFLOWS_DEPLOYMENT_NAME` pour le module api), nettoyer `.env.example`, vérifier `.env` ignoré.
+
+### Actions réalisées
+
+- Analyse du code généré (`packages/py/env/src/env/workflows.py`, `telemetry.py`) + doc Mistral
+  pour déterminer les valeurs attendues :
+  - `MISTRAL_API_KEY` → référence `secret:workspace:service_key` (Secrets Manager, jamais la valeur ;
+    doc : « A reference has the form secret:workspace:<name> ») ;
+  - `WORKFLOWS_DEPLOYMENT_NAME` → `github-moanova-gmailagentv2-worker` ;
+  - `WORKFLOWS_BASE_URL` → laisser vide (fallback `SERVER_URL`/`https://api.mistral.ai`) ;
+  - `OTEL_METRICS_ENDPOINT` → laisser unset (export métriques désactivé). Aucune valeur bidon :
+    effets de bord négatifs garantis.
+- Réglages effectués par l'utilisateur dans Studio, onglet Secrets, **module api uniquement**
+  (normal : seul l'api appelle l'API Mistral ; web passe par le gateway, worker authentifié par
+  la plateforme).
+- Vérifications bac à sable : `.env.example` sans `GOOGLE_*` (template app, consentement Gmail
+  délégué au connecteur en phase 4) ; `.env` ignoré par git (`git check-ignore` OK) ; aucun `.env`
+  suivi.
+- Kanban : TSK04 → **En cours** ; fiche créée (`docs/projet/tasks/TSK04_secrets_config_runtime.md`).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | `WORKFLOWS_BASE_URL` / `OTEL_METRICS_ENDPOINT` non définies (pas de valeur bidon) | Fallback sûrs côté code ; une valeur invalide causerait des erreurs |
+| D2 | Secret lié par référence `secret:workspace:service_key`, module api seul | Doc Secrets Manager ; moindre privilège par module |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit local (kanban TSK04 → En cours, fiche, SESSIONS.md). **TSK04 en attente de validation
+utilisateur** (réglages Studio effectués). Prochaine tâche : TSK05 (CI) ou TSK06/TSK07.
