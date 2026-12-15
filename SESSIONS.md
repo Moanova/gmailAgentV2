@@ -1495,3 +1495,23 @@ et création du schedule `purge` (puis mise en pause) restent à faire sur instr
 ### État en fin de séance
 
 **Phase 9 terminée et poussée.** Prochaine phase : 10 (TSK27 plan de tests + TU/TI, TSK28 recette).
+
+---
+
+## Séance du 15/12/2026 (31) — TSK27 (phase 10) : plan de tests + critères d'acceptation, commit local
+
+### Actions réalisées
+
+- Rejeu complet de la suite (15/12/2026) : **118 passed** (périmètre CI pytest), 177 avec
+  cli/env/utils/agent ; pyflakes OK ; `bun test` 54/62 (8 échecs préexistants du scaffolding
+  root-screens/setup, code métier runs+admin 12/12) ; `bun run build` OK.
+- `tests/plan_tests.md` rédigé : recensement réel par fichier + matrice de couverture
+  transverse (dry-run/règle E, C1–C6, interruption/reprise, purge, idempotence, redaction B6,
+  métriques D5) + commandes de qualité. Aucun trou de couverture révélé.
+- `docs/test/acceptation.md` rédigé : adapté de la v1, critères de sortie par phase 1–10 +
+  transverses v2, états de validation.
+- Kanban : TSK27 → En cours. Fiche TSK27 créée. Commit **local** (push sur instruction explicite).
+
+### État en fin de séance
+
+**Phase 10** : TSK27 faite (commit local) ; reste TSK28 (recette en conditions réelles).
