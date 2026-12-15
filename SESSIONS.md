@@ -1382,3 +1382,23 @@ commits locaux (instruction utilisateur).
 ### État en fin de séance
 
 Phase 7–8 (TSK21–TSK23) terminées et poussées. Prochaine phase 9 : **TSK24** (triggers/schedules).
+
+---
+
+## Séance du 15/12/2026 (25) — TSK24 : workflow run-tri + déploiement + schedule (en cours)
+
+### Contexte
+
+Phase 8 poussée (f84130a). TSK24 (phase 9) : schedule cron du run de tri. Vérification
+préalable : worker actif mais aucun workflow de l'app enregistré → workflow `run-tri` à créer.
+
+### Actions réalisées
+
+- **TDD** : 2 tests d'abord (découverte `run-tri`, délégation activité) puis
+  `worker/workflows/run_tri.py` (`@workflow.define(name="run-tri")`, activité → orchestrer_run).
+- Suite **111 passed** ; pyflakes OK. Fiche TSK24 créée.
+- Push + `mistral deploy` + création du schedule cron : en cours au moment du log.
+
+### État en fin de séance
+
+À compléter après deploy/schedule.
