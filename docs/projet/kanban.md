@@ -44,6 +44,7 @@ TSK24
 TSK25
 TSK26
 TSK27
+TSK29
 
 ## En revue
 TSK02
@@ -70,7 +71,7 @@ TSK01
 Les identifiants TSKnn renvoient aux phases du [plan macro](plan-macro.md) : TSK01–TSK07 =
 phase 1, TSK08–TSK10 = phase 2, TSK11–TSK13 = phase 3, TSK14–TSK15 = phase 4, TSK16–TSK17 =
 phase 5, TSK18–TSK20 = phase 6, TSK21 = phase 7, TSK22–TSK23 = phase 8, TSK24–TSK26 = phase 9,
-TSK27–TSK28 = phase 10.
+TSK27–TSK29 = phase 10.
 
 ## TSK01 — Phase 1 : Pré-requis compte et outillage
 Vérifier le plan incluant les Apps et l'organisation/workspace Studio (rôles : Workspace Admin
@@ -247,3 +248,9 @@ Dépend de : #TSK20
 Dry-run réel d'abord, puis petit périmètre réel (`mode: reel` sur quelques messages) — règle E ;
 validation utilisateur (passage en Terminé).
 Dépend de : #TSK24, #TSK26, #TSK27
+
+## TSK29 — Phase 10 : Guide utilisateur minimal (README)
+Quelques paragraphes dans le README : fonctionnement de l'environnement Mistral Studio (app
+déployée, modules, Secrets), utilisation de l'UI du projet (pages `/runs`, détail d'un run,
+`/admin`), et lancement des commandes de tests unitaires (pytest, pyflakes, bun test).
+Dépend de : aucune

@@ -1515,3 +1515,23 @@ et création du schedule `purge` (puis mise en pause) restent à faire sur instr
 ### État en fin de séance
 
 **Phase 10** : TSK27 faite (commit local) ; reste TSK28 (recette en conditions réelles).
+
+---
+
+## Séance du 15/12/2026 (32) — TSK29 (phase 10) : guide utilisateur minimal dans le README, commit local
+
+Demande utilisateur : premier projet d'app Studio, besoin d'un guide minimal (environnement
+Studio, UI du projet, commandes de tests unitaires). TSK29 créée directement en En cours.
+
+### Actions réalisées
+
+- README : nouvelle section « Guide utilisateur — Studio et l'UI du projet » (environnement
+  Studio et modules, console builds/logs/Secrets, URL de production ; pages `/runs/`,
+  `/runs/<run_id>`, `/admin` ; commandes pytest/pyflakes/bun avec renvoi vers
+  `tests/plan_tests.md`).
+- Kanban : TSK29 ajoutée (phase 10, En cours). Fiche TSK29 créée. Commit **local** (règle :
+  push uniquement sur instruction explicite).
+
+### État en fin de séance
+
+TSK29 faite ; TSK28 (recette en conditions réelles) reste la dernière tâche ouverte.

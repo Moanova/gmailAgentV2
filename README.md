@@ -66,6 +66,39 @@ Pas de Docker local requis pour déployer. Les secrets de l'app se règlent dans
 **Secrets** de l'app dans Studio (référence `secret:workspace:<nom>` vers le Secrets Manager) ;
 la clé API de service account du projet y est stockée (créée en TSK01).
 
+## Guide utilisateur — Studio et l'UI du projet
+
+**L'environnement Mistral Studio.** Le projet est une *app* hébergée dans un workspace Studio
+(voir `mistral.json` : organisation, workspace, `appId`). Une app regroupe plusieurs
+**modules** : `api` (FastAPI, servi sur `/api`), `web` (frontend tanstack-start, servi sur `/`),
+`postgres` (base managée) et `worker` (workflows, déployé à part). Chaque `git push` sur `dev`
+suivi de `mistral deploy` **rebuild et redéploie** ces modules depuis le commit poussé — il n'y
+a rien à installer localement pour utiliser l'app. Dans la console Studio
+([console.mistral.ai](https://console.mistral.ai)), la fiche de l'app donne accès aux **builds**,
+aux **logs** de chaque module, et à l'onglet **Secrets** (les secrets y référencent le Secrets
+Manager du workspace via `secret:workspace:<nom>` ; la clé de service account du projet en
+fait partie). L'URL de production de l'app est celle affichée par `mistral deploy`, ex. :
+`https://<id>-github-moanova-gmailage-<org>.apps.mistral.run`.
+
+**L'UI du projet.** Une fois l'app déployée, ouvrir son URL dans un navigateur :
+- `/runs/` — historique des runs (statut, dates, métriques) et bouton pour **lancer un run**
+  (`mode: dry-run` par défaut : aucune écriture dans Gmail, écritures journalisées) ;
+- `/runs/<run_id>` — détail d'un run : rapport final, résumé et métriques (durée, tokens) ;
+- `/admin` — page d'administration de la configuration (libellés, paramètres, historique).
+
+**Lancer les commandes de tests unitaires** (depuis la racine du dépôt, venv actif — sous
+WSL2 sur Windows 11) :
+
+```bash
+uv run --all-packages --locked python -m pytest tests apps/api/tests apps/worker/tests -q   # tests unitaires Python (mocks, aucun appel réseau)
+uv run --all-packages --locked python -m pyflakes apps/api/src apps/worker/src              # lint statique
+cd apps/web && bun test && bun run build                                                    # tests + build du frontend
+```
+
+La commande CI complète ajoute les packages (`packages/py/*/tests`) et exclut
+`apps/api/tests/test_metrics.py` (collecteur OTLP local requis) ; elle tourne sur chaque PR
+`dev` → `main`. Voir [tests/plan_tests.md](tests/plan_tests.md) pour le recensement complet.
+
 ## Tests et qualité
 
 ```bash
