@@ -27,4 +27,4 @@ jobs:
         run: uv run --all-packages --locked --no-sync python -m pyflakes apps/api/src apps/worker/src
 
       - name: Tests
-        run: uv run --all-packages --locked --no-sync python -m pytest tests apps/api/tests apps/worker/tests packages/py/contracts/tests packages/py/validation/tests packages/py/db/tests/test_app_seed.py -q --ignore=apps/api/tests/test_metrics.py
+        run: uv run --all-packages --locked --no-sync python -m pytest tests apps/api/tests apps/worker/tests packages/py/contracts/tests packages/py/validation/tests packages/py/db/tests/test_app_seed.py packages/py/labels/tests -q --ignore=apps/api/tests/test_metrics.py

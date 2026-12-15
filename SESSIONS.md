@@ -1125,3 +1125,29 @@ Aucun.
 
 2 commits locaux non poussés (TSK11 6b964d7, TSK15). Prochaine tâche : **TSK12** (résolution
 runtime des libellés via la couche outils).
+
+---
+
+## Séance du 15/12/2026 (15) — TSK12 : résolution runtime des libellés (TDD)
+
+### Contexte
+
+TSK15 faite (1487472, local). TSK12 : clé logique → labelId via list_labels, cache par run,
+création si absent, NFC (D6).
+
+### Actions réalisées
+
+- **TDD** : 7 tests d'abord (`FauxListage`) puis package `packages/py/labels` :
+  `ResolveurLibelles` (cache par run, création si absent, NFC à la lecture, SPAM/INBOX en dur,
+  validation préfixe `Agent/`).
+- 7 tests passés ; suite **82 passed** ; pyflakes/compileall OK ; cible CI `packages/py/labels/tests`.
+- Kanban : TSK12 → En cours, dép. #TSK15 ajoutée ; fiche créée.
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+3 commits locaux non poussés (TSK11 6b964d7, TSK15 1487472, TSK12). Prochaine : **TSK13**
+(API/UI admin de configuration).
