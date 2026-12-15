@@ -18,7 +18,7 @@ jobs:
         uses: astral-sh/setup-uv@v7
 
       - name: Install locked dependencies (all workspace packages + dev group)
-        run: uv sync --locked
+        run: uv sync --locked --all-packages
 
       - name: Syntax check
         run: uv run --all-packages --locked --no-sync python -m compileall -q apps packages tests

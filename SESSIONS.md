@@ -855,3 +855,24 @@ Aucun.
 ### État en fin de séance
 
 Commit poussé. CI de la PR à re-vérifier (doit être verte).
+
+---
+
+## Séance du 15/12/2026 (7) — TSK05 : 2e fix CI (uv sync --all-packages)
+
+### Contexte
+
+2e run CI sur la PR : `ModuleNotFoundError: No module named 'api'` au chargement du conftest.
+Cause : `uv sync --locked` (racine `package = false`) n'installe pas les membres du workspace ;
+le `--no-sync` des commandes suivantes bloquait leur installation dans le venv frais de la CI.
+Reproduit localement avec un venv neuf.
+
+### Actions réalisées
+
+- Workflow : `uv sync --locked --all-packages` (installe les membres `api`, `worker`, …).
+- Revalidé sur venv frais : compileall OK, pyflakes OK, 31 passed.
+- Commit + push → resynchronisation de la PR.
+
+### État en fin de séance
+
+CI de la PR à re-vérifier.
