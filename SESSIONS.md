@@ -876,3 +876,183 @@ Reproduit localement avec un venv neuf.
 ### État en fin de séance
 
 CI de la PR à re-vérifier.
+
+---
+
+## Séance du 15/12/2026 (8) — TSK05 validée (PR #1 mergée) + TSK06 : README v2
+
+### Contexte
+
+L'utilisateur confirme la CI verte et merge la PR dev→main (#1). Passage à TSK06
+(documentation de l'environnement de développement local).
+
+### Actions réalisées
+
+- README réécrit pour la v2 : prérequis (navigateur seul suffit côté utilisateur ; uv, CLI WSL2,
+  Docker optionnel), §Installation (`uv venv` + `uv sync --locked --all-packages`),
+  §Développement local (`mistral dev`, Docker facultatif, `DATABASE_URL` alternatif),
+  §Déploiement (`mistral deploy` par commit poussé, secrets onglet Secrets Studio),
+  §Tests (`uv run --all-packages ...`), lien guide Windows 11.
+- Résidus v1 retirés du README : `src/main.py`, `init_oauth.py`/token Gmail local (consentement
+  via connecteur Gmail en phase 4), `QT_QPA_PLATFORM=offscreen`, lint `src`.
+- Kanban : TSK04/TSK05 → **En revue**, TSK06 → **En cours** ; fiche TSK06 créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | README documente `uv sync --locked --all-packages` + `uv run --all-packages` | conforme au workspace app et à la CI fixée en TSK05 |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit + push sur `origin/dev`. **Prochaine tâche : TSK07** (alignement AGENTS.md/pyproject.toml
+avec D1, lève B3).
+
+---
+
+## Séance du 15/12/2026 (9) — TSK07 : alignement AGENTS.md/pyproject avec D1 (B3 levé)
+
+### Contexte
+
+TSK06 faite (README v2). TSK07 : retirer l'UI Qt du périmètre (D1) dans la doc/outillage.
+Note : l'utilisateur demande de ne **plus pousser que sur instruction explicite** — les
+commits restent locaux.
+
+### Actions réalisées
+
+- `AGENTS.md` aligné : §Commandes (`uv sync --locked --all-packages`, `mistral dev`,
+  `mistral deploy`, tests/compileall via `uv run --all-packages`), §Vérifications (plus de Qt
+  offscreen), §CI (cibles `apps`/`packages`/`tests`, conforme au workflow TSK05).
+- `installation/guide-installation-windows11.md` : commandes tests/lint mises à jour.
+- Vérifié : `pyproject.toml`/`uv.lock` sans PySide6/pywinauto (déjà depuis TSK02) ; grep global
+  clean (AGENTS.md, README, guide, CI, pyproject).
+- `BLOCKERS.md` : **B3 levé** (validation utilisateur requise pour clôture définitive).
+- Kanban : TSK07 → **En cours** ; fiche créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Alignement doc-only côté code déjà fait en TSK02 | le workspace app a remplacé le pyproject v1 |
+
+### Blocages
+
+B3 levé. Aucun ouvert.
+
+### État en fin de séance
+
+Commit **local uniquement** (pas de push, per instruction utilisateur). TSK07 en cours, en
+attente de validation utilisateur.
+
+---
+
+## Séance du 15/12/2026 (10) — TSK08 : package contracts (modèles Pydantic + enveloppe meta)
+
+### Contexte
+
+TSK07 poussée (`ec324c5`). Début phase 2 (TSK08) : modèles Pydantic + enveloppe meta.
+
+### Actions réalisées
+
+- Package `packages/py/contracts` créé (pyproject uv_build, membre du workspace via
+  `packages/py/*`) : `Meta` (run_id str, etape, agent, timestamp UTC), `MessageLu`,
+  `MessageClasse` (categorie clé logique, urgence, message_id_rfc, empreinte SHA-256),
+  `SyntheseSpam`/`SyntheseClassification`/`SyntheseEtape` (discriminator `agent`), `ResumeRun`,
+  `RapportFinal`. Adapté de la v1 (`agent_contracts.py`) : agents spam+classification seulement
+  (suppression hors périmètre D2), run_id en str (execution_id Studio).
+- 8 tests unitaires (round-trip JSON, extra=forbid, patterns, discriminator, validateurs) :
+  **8 passed** ; suite complète 39 passed ; pyflakes/compileall OK.
+- `uv.lock` régénéré (membre contracts) ; cibles pytest CI + AGENTS.md mises à jour
+  (`packages/py/contracts/tests`).
+- Kanban : TSK08 → **En cours** ; fiche créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | run_id en `str` (pas UUID) | en v2, run_id = execution_id Studio (chaîne), pas un UUID |
+| D2 | Package dédié `contracts` dans `packages/py/` | contrats partagés api/worker, membre du workspace uv |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit **local** (pas de push, per instruction). Prochaine tâche : **TSK09** (schémas JSON
+stricts dynamiques depuis le registre de libellés).
+
+---
+
+## Séance du 15/12/2026 (11) — TSK09 : schémas JSON stricts dynamiques (TDD)
+
+### Contexte
+
+TSK08 committée localement. TSK09 : schémas stricts des agents, enums dynamiques depuis le
+registre. **Méthodologie actée avec l'utilisateur : tests rédigés AVANT le code (TDD)**.
+
+### Actions réalisées
+
+- Tests écrits d'abord (`test_schemas.py`, 6 tests : structure strict, enums registre,
+  enums dynamiques, pas de nom physique, agent inconnu, $defs nettoyés) → collection en échec
+  (module inexistant), puis `schemas.py` implémenté → **14 passed** (8+6), suite complète
+  **45 passed**, pyflakes/compileall OK.
+- `contracts/schemas.py` : `schema_agent_strict(agent, cles_registre)` (format `json_schema`
+  strict, payload sans meta/agent, enums statut/categorie/urgence injectés depuis les clés
+  logiques du registre).
+- Kanban : TSK09 → **En cours** ; fiche créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | TDD (tests avant code) pour les prochaines tâches | demande explicite de l'utilisateur, conforme à AGENTS.md §Implémentation |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit **local** (fb3d349 TSK08 + commit TSK09, pas de push). Prochaine tâche : **TSK10**
+(validation C1–C6 + empreintes + TU).
+
+---
+
+## Séance du 15/12/2026 (12) — TSK10 : validation C1–C6 + empreintes (TDD)
+
+### Contexte
+
+TSK08/TSK09 committées localement. TSK10 : validation programmatique C1–C6, extraction JSON,
+normalisation NFC, empreintes SHA-256, recalcul C6.
+
+### Actions réalisées
+
+- **TDD** : 17 tests écrits avant le code (rouge à la collection, vert après).
+- Package `packages/py/validation` : `valider_synthese` (C1–C6 format), `collecter_ids_reels`
+  (args+résultats outils), `extraire_json`, `normaliser_texte`/`normaliser_message_id_rfc` (NFC),
+  `empreinte_sha256`, `recalculer_c6` via Protocol `LecteurMessages` (recalcul depuis lecture
+  réelle, rejet si écart, avant écriture — connecteur Gmail en phase 4).
+- Suite : **62 passed** ; pyflakes/compileall OK. `uv.lock` : membre `validation` +
+  `contracts = { workspace = true }` (collision avec le package PyPI « contracts »).
+- CI/AGENTS.md : pytest inclut `packages/py/validation/tests`.
+- Kanban : TSK10 → **En cours** ; fiche créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Recalcul C6 via Protocol `LecteurMessages` mockable | le connecteur Gmail n'existe qu'en phase 4 ; testable unitairement |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+3 commits locaux non poussés (TSK08 fb3d349, TSK09 6feae0b, TSK10). **Phase 2 terminée** côté
+implémentation (TSK08–TSK10). Prochaine : **TSK11** (schéma Postgres + seed, phase 3).
