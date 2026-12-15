@@ -876,3 +876,38 @@ Reproduit localement avec un venv neuf.
 ### État en fin de séance
 
 CI de la PR à re-vérifier.
+
+---
+
+## Séance du 15/12/2026 (8) — TSK05 validée (PR #1 mergée) + TSK06 : README v2
+
+### Contexte
+
+L'utilisateur confirme la CI verte et merge la PR dev→main (#1). Passage à TSK06
+(documentation de l'environnement de développement local).
+
+### Actions réalisées
+
+- README réécrit pour la v2 : prérequis (navigateur seul suffit côté utilisateur ; uv, CLI WSL2,
+  Docker optionnel), §Installation (`uv venv` + `uv sync --locked --all-packages`),
+  §Développement local (`mistral dev`, Docker facultatif, `DATABASE_URL` alternatif),
+  §Déploiement (`mistral deploy` par commit poussé, secrets onglet Secrets Studio),
+  §Tests (`uv run --all-packages ...`), lien guide Windows 11.
+- Résidus v1 retirés du README : `src/main.py`, `init_oauth.py`/token Gmail local (consentement
+  via connecteur Gmail en phase 4), `QT_QPA_PLATFORM=offscreen`, lint `src`.
+- Kanban : TSK04/TSK05 → **En revue**, TSK06 → **En cours** ; fiche TSK06 créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | README documente `uv sync --locked --all-packages` + `uv run --all-packages` | conforme au workspace app et à la CI fixée en TSK05 |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit + push sur `origin/dev`. **Prochaine tâche : TSK07** (alignement AGENTS.md/pyproject.toml
+avec D1, lève B3).
