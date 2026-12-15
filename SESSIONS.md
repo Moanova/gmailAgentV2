@@ -1420,3 +1420,11 @@ préalable : worker actif mais aucun workflow de l'app enregistré → workflow 
 ### État en fin de séance
 
 **Phase 9 en cours** : TSK24 faite ; reste TSK25 (purge planifiée), TSK26 (observabilité).
+
+---
+
+## Séance du 15/12/2026 (27) — TSK24 : schedule cron mis en pause (décision utilisateur)
+
+Le schedule `a3df42f0…` (run-tri, `0 7 * * *` UTC, dry-run) est créé mais **mis en pause**
+(`paused: true`) sur demande de l'utilisateur — pas de déclenchement automatique pour l'instant.
+Réactivation via `resume_workflow_schedule` quand souhaité.
