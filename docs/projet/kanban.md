@@ -54,10 +54,10 @@ TSK27
 TSK28
 
 ## En cours
-TSK03
 
 ## En revue
 TSK02
+TSK03
 
 ## Terminé
 TSK01

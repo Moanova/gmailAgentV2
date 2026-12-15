@@ -692,3 +692,48 @@ Commits poussés sur `origin/dev` sur autorisation explicite (`25790b8` TSK02, `
 TSK03). Commit local en cours (BLOCKERS.md + fiche + SESSIONS.md). **TSK03 bloquée sur B2** :
 attente upgrade pay-as-you-go par l'utilisateur. Prochaine action : relancer `mistral deploy` puis
 vérifier URL web / API / worker / Postgres.
+
+---
+
+## Séance du 15/12/2026 (3) — TSK03 : déploiement réussi (pay-as-you-go + fix otel)
+
+### Contexte
+
+L'utilisateur active l'option pay-as-you-go sur l'organisation TSC. Relance de `mistral deploy`
+pour TSK03.
+
+### Actions réalisées
+
+- Vérification plan via MCP `get_usage_limits` : `api_payg_active: true` (pay-as-you-go actif).
+- Push de `a455dda` sur `origin/dev` (autorisation explicite), puis `mistral deploy --yes --json`.
+- **1er déploiement partiel** : app créée `github-moanova-gmailagentv2`
+  (`01a27a6b-515e-7244-a19f-8c080d657563`), web + api OK, worker en échec.
+- Diagnostic logs worker : `ImportError: cannot import name 'LoggingHandler' from
+  'opentelemetry.sdk._logs'` — mistralai 3.11.0 incompatible avec opentelemetry-sdk 1.46.1.
+- Correctif : override `opentelemetry-api/sdk/exporter-otlp-proto-http/instrumentation-httpx < 1.46`
+  dans `pyproject.toml`, `uv lock` (otel ramené à 1.45.3), commit `2704e40` poussé.
+- **2e déploiement : OK** (`ok: true`) — worker, api, web déployés sur le commit `2704e40`.
+- Vérifications :
+  - URL app `https://2c9658e2-github-moanova-gmailage-b17053ee-41fe-46cd-b4-ee6cdcc9.apps.mistral.run`
+    répond (HTTP 401 = auth plateforme, serveurs web/api up) ;
+  - API healthy (Uvicorn, Postgres prête, migrations OK) → **Postgres créée** ;
+  - Worker `github-moanova-gmailagentv2-worker` : `ready: true`, phase `running`, **1 worker actif**.
+- Kanban : TSK03 → **En revue**. B2 **levé** dans `BLOCKERS.md`.
+- Warning restant (TSK04) : env `MISTRAL_API_KEY`, `OTEL_METRICS_ENDPOINT`, `WORKFLOWS_BASE_URL`,
+  `WORKFLOWS_DEPLOYMENT_NAME` à définir dans l'onglet Secrets de l'app Studio.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Cap otel < 1.46 via override-dependencies plutôt que downgrade mistralai | mistralai 3.11.0 est la version cible du projet ; l'override est localisé et réversible |
+| D2 | B2 levé | pay-as-you-go actif, déploiement effectif |
+
+### Blocages
+
+Aucun nouveau. B2 levé. Reste TSK04 pour les secrets de l'app.
+
+### État en fin de séance
+
+Commits poussés sur `origin/dev` (`2704e40` fix otel). Commit local en cours (kanban TSK03 →
+revue, fiche, B2 levé, SESSIONS.md). **Prochaine tâche : TSK04** (secrets + config runtime).
