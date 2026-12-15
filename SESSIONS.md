@@ -1320,3 +1320,23 @@ locaux (instruction utilisateur).
 
 Phase 6 (TSK18–TSK20) terminée côté implémentation, tout poussé. Prochaine phase 7 : **TSK21**
 (API runs/rapports + métriques).
+
+---
+
+## Séance du 15/12/2026 (22) — TSK21 : API runs/rapports (TDD)
+
+### Contexte
+
+Phase 6 poussée (205be87). TSK21 (phase 7) : API runs/rapports + métriques.
+
+### Actions réalisées
+
+- **TDD** : 5 tests d'abord (`test_runs.py`) puis `api/runs/service.py` (lister/get rapport/
+  lancer run mode validé + annuler) + routes `api/routers/api/runs/route.py` (groupe authentifié,
+  response_model typés) : GET /api/runs, GET /api/runs/{id}/rapport, POST /api/runs,
+  POST /api/runs/{id}/cancel.
+- Suite **109 passed** ; pyflakes OK. Fiche TSK21 créée.
+
+### État en fin de séance
+
+Commit local TSK21, non poussé. Prochaine : **TSK22** (frontend supervision) ou push groupé.
