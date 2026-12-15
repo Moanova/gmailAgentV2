@@ -1151,3 +1151,38 @@ Aucun.
 
 3 commits locaux non poussés (TSK11 6b964d7, TSK15 1487472, TSK12). Prochaine : **TSK13**
 (API/UI admin de configuration).
+
+---
+
+## Séance du 15/12/2026 (16) — TSK13 : API admin de configuration (TDD) + push de tous les commits
+
+### Contexte
+
+TSK11/TSK12/TSK15 passées en En revue (implémentation+tests faits). TSK13 : API admin
+(libellés/settings + historique + migration). L'utilisateur demande de pousser tous les
+changements à la fin.
+
+### Actions réalisées
+
+- **TDD** TSK13 : 5 tests d'abord (`test_admin.py`) puis service `api/admin/service.py` +
+  routes `api/routers/api/admin/route.py` (groupe `admin`, caller requis → 401 sans session).
+  CRUD libelles/settings avec écriture `config_history`, endpoint migrer (update_label Gmail +
+  table + historique), `response_model` typés (test_routes du scaffolding).
+- Suite complète **87 passed** ; pyflakes/compileall OK.
+- Push de tous les commits locaux sur `origin/dev` (TSK11, TSK15, TSK12, TSK13).
+- Kanban : TSK11/TSK12/TSK15 → En revue, TSK13 → En cours ; fiches créées.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Groupe de routes `admin` avec `dependencies` caller-requis | auth plateforme (gateway), fail-closed du file-based routing |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Tout est poussé sur `origin/dev`. Phase 3 terminée côté implémentation (TSK11–TSK13).
+Prochaine : **TSK16** (définitions des agents managés, phase 5).
