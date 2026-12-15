@@ -1020,3 +1020,39 @@ Aucun.
 
 Commit **local** (fb3d349 TSK08 + commit TSK09, pas de push). Prochaine tâche : **TSK10**
 (validation C1–C6 + empreintes + TU).
+
+---
+
+## Séance du 15/12/2026 (12) — TSK10 : validation C1–C6 + empreintes (TDD)
+
+### Contexte
+
+TSK08/TSK09 committées localement. TSK10 : validation programmatique C1–C6, extraction JSON,
+normalisation NFC, empreintes SHA-256, recalcul C6.
+
+### Actions réalisées
+
+- **TDD** : 17 tests écrits avant le code (rouge à la collection, vert après).
+- Package `packages/py/validation` : `valider_synthese` (C1–C6 format), `collecter_ids_reels`
+  (args+résultats outils), `extraire_json`, `normaliser_texte`/`normaliser_message_id_rfc` (NFC),
+  `empreinte_sha256`, `recalculer_c6` via Protocol `LecteurMessages` (recalcul depuis lecture
+  réelle, rejet si écart, avant écriture — connecteur Gmail en phase 4).
+- Suite : **62 passed** ; pyflakes/compileall OK. `uv.lock` : membre `validation` +
+  `contracts = { workspace = true }` (collision avec le package PyPI « contracts »).
+- CI/AGENTS.md : pytest inclut `packages/py/validation/tests`.
+- Kanban : TSK10 → **En cours** ; fiche créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Recalcul C6 via Protocol `LecteurMessages` mockable | le connecteur Gmail n'existe qu'en phase 4 ; testable unitairement |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+3 commits locaux non poussés (TSK08 fb3d349, TSK09 6feae0b, TSK10). **Phase 2 terminée** côté
+implémentation (TSK08–TSK10). Prochaine : **TSK11** (schéma Postgres + seed, phase 3).

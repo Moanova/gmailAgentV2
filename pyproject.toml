@@ -52,6 +52,9 @@ required-environments = [
 # for a direct specifier that names it, so a future rc pin needs no setting here.
 
 [tool.uv.sources]
+# "contracts" collides with a PyPI package of the same name: bind it explicitly to the
+# workspace member so uv never resolves it from an index.
+contracts = { workspace = true }
 
 # Globs, not an enumeration, so the member set follows capability selection with no hand-editing. A
 # capability's published `package/py` toolkit is not a member: the CLI wires selected toolkits into

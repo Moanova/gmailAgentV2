@@ -37,7 +37,7 @@ Au début de chaque séance de travail, recharger dans le contexte (sans que cel
 - Mettre en place l'environnement (une fois, depuis la racine du dépôt) : `uv venv` puis `uv sync --locked --all-packages` — installe tout ce qui est verrouillé dans `uv.lock`, y compris les membres du workspace (`apps/api`, `apps/worker`, `packages/py/*`) (voir README §Installation pour la procédure complète, y compris pour un tiers).
 - Développer en local : `mistral dev` (Postgres locale en conteneur Docker, facultatif ; sans Docker, démarrage sans BDD locale ou via `DATABASE_URL` vers une Postgres externe).
 - Déployer : `mistral deploy` (build et déploie le commit poussé sur `dev` ; pas de Docker local requis).
-- Lancer les tests : `uv run --all-packages --locked python -m pytest tests apps/api/tests apps/worker/tests packages/py/contracts/tests -q`.
+- Lancer les tests : `uv run --all-packages --locked python -m pytest tests apps/api/tests apps/worker/tests packages/py/contracts/tests packages/py/validation/tests -q`.
 - Vérifier la syntaxe : `uv run --all-packages --locked python -m compileall -q apps packages tests`.
 
 
@@ -95,5 +95,5 @@ Règle générale : toute action qui met à jour la base de code (séance d'impl
 ## CI (GitHub Actions)
 
 - Workflow : `.github/workflows/ci.yml`, déclenché uniquement sur `pull_request` de `dev` vers `main` (branche de base `main`, tête `dev` ; types `opened`/`synchronize`/`reopened`) — ni sur `push`, ni de lancement manuel (`workflow_dispatch`).
-- Étapes : `uv sync --locked --all-packages` (échoue si `uv.lock` est périmé : régénérer le lock avec `uv lock` à chaque changement de `pyproject.toml`), `compileall -q apps packages tests`, `pyflakes apps/api/src apps/worker/src`, `uv run --all-packages --locked --no-sync python -m pytest tests apps/api/tests apps/worker/tests packages/py/contracts/tests -q --ignore=apps/api/tests/test_metrics.py`.
+- Étapes : `uv sync --locked --all-packages` (échoue si `uv.lock` est périmé : régénérer le lock avec `uv lock` à chaque changement de `pyproject.toml`), `compileall -q apps packages tests`, `pyflakes apps/api/src apps/worker/src`, `uv run --all-packages --locked --no-sync python -m pytest tests apps/api/tests apps/worker/tests packages/py/contracts/tests packages/py/validation/tests -q --ignore=apps/api/tests/test_metrics.py`.
 - Le lint porte sur les sources applicatives (`apps/api/src`, `apps/worker/src`) uniquement ; le code généré des capabilities (`packages/py`) est hors scope.
