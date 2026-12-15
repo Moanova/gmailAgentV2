@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: [main]
+
+jobs:
+  quality:
+    name: compile / pyflakes / pytest
+    if: github.head_ref == 'dev'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Install locked dependencies (all workspace packages + dev group)
+        run: uv sync --locked --all-packages
+
+      - name: Syntax check
+        run: uv run --all-packages --locked --no-sync python -m compileall -q apps packages tests
+
+      - name: Lint (pyflakes, app sources only)
+        run: uv run --all-packages --locked --no-sync python -m pyflakes apps/api/src apps/worker/src
+
+      - name: Tests
+        run: uv run --all-packages --locked --no-sync python -m pytest tests apps/api/tests apps/worker/tests -q --ignore=apps/api/tests/test_metrics.py

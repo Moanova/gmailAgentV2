@@ -57,7 +57,7 @@ Règle générale : toute action qui met à jour la base de code (séance d'impl
 - Livrables : notes de conception dans `docs/design/` ou `docs/architecture/` et mises à jour des specs `docs/specification/` si décision actée ; tâche créée dans `docs/projet/kanban.md` si besoin.
 
 ### Implémentation
-- 1/ Établir le plan d'implémentation avec l'utilisateur ; 2/ implémenter la tâche sélectionnée ; 3/ implémenter et exécuter les tests de validation.
+- 1/ Établir le plan d'implémentation avec l'utilisateur ; 2/ implémenter les tests de la tâche sélectionnée ; 3/ implémenter la tâche sélectionnée ; 4/ exécuter les tests de validation.
 - Tout se fait sur la branche `dev`. Si la boucle implémentation/test dépasse 3 itérations sans satisfaire 100 % des tests : arrêter et établir l'état des lieux pour décision utilisateur. En cas d'ambiguïté, demander les compléments nécessaires.
 - Livrables : code + tests + docstrings, fiche `docs/projet/tasks/TSKnn_*.md`, kanban (Doing → Review après implémentation + tests, → Done après validation utilisateur).
 
@@ -95,6 +95,6 @@ Règle générale : toute action qui met à jour la base de code (séance d'impl
 
 ## CI (GitHub Actions)
 
-- Workflow : `.github/workflows/ci.yml`, déclenché sur `push` et `pull_request` vers `main` (plus `workflow_dispatch` pour un lancement manuel).
+- Workflow : `.github/workflows/ci.yml`, déclenché uniquement sur `pull_request` de `dev` vers `main` (branche de base `main`, tête `dev` ; types `opened`/`synchronize`/`reopened`) — ni sur `push`, ni de lancement manuel (`workflow_dispatch`).
 - Étapes : `uv venv` + `uv sync --no-install-project --locked` (échoue si `uv.lock` est périmé : régénérer le lock avec `uv lock` à chaque changement de `pyproject.toml`), libs système Qt (apt), `compileall -q src`, `pyflakes src`, `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests/ -q`.
 - Le lint porte sur `src/` uniquement (`tests/` a des warnings pyflakes pré-existants, hors scope). Les tests Qt offscreen se skippent proprement si les libs Qt sont absentes.

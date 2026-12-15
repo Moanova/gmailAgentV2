@@ -1,31 +1,51 @@
-# Environnement virtuel
+# === Python / uv (outillage dépôt) ===
 venv/
 .venv/
 env/
 .env/
-# Fichiers de configuration locaux
+__pycache__/
+*.py[co]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+__pypackages__/
+
+# === Fichiers de configuration locaux ===
 .env
 .env.local
 .env*.local
 *.env
 *.env.*
 !.env.example
-# Fichiers de données (stockage local)
+
+# === Fichiers de données / logs ===
 data/
-# Fichiers de logs
-*.log
 logs/
+/logs/
+*.log
 *.log.*
-# Fichiers temporaires
+
+# === Fichiers temporaires ===
 *.tmp
 *.swp
 *.bak
-*.pyc
-__pycache__/
-*.py[co]
-# Fichiers spécifiques à l'IDE
+*.tgz
+.cache
+/tmp/
+/temp/
+
+# === IDE ===
 .idea/
-.vscode/
+.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
 *.sublime-workspace
 *.sublime-project
 .DS_Store
@@ -33,16 +53,31 @@ __pycache__/
 ._*
 .Spotlight-V100
 .Trashes
-# Fichiers de test générés
-.pytest_cache/
-.coverage
-htmlcov/
-# Fichiers de build
-build/
-dist/
-*.egg-info/
-*.egg
-*.whl
-# Fichiers spécifiques à Python
-__pypackages__/
-.mypy_cache/
+*.swp
+*.swo
+*~
+
+# === Node / bun / Nx (app scaffolding) ===
+node_modules
+.pnp
+.pnp.js
+*.tsbuildinfo
+**/routeTree.gen.ts
+.npmrc
+.nx
+
+# === Tests / coverage ===
+coverage
+.nyc_output
+.coverage.*
+coverage.xml
+
+# === Agent scratch ===
+.omo
+.sisyphus/
+.scratch/
+.playwright-cli/
+
+# Keep the settings package when a parent repo ignores `env/` or `ENV/`.
+!/packages/py/env/
+!/packages/py/env/**/env/
