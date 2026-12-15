@@ -55,6 +55,7 @@ TSK28
 
 ## En cours
 TSK04
+TSK05
 
 ## En revue
 TSK02
@@ -117,8 +118,8 @@ Dépend de : #TSK03
 
 ## TSK05 — Phase 1 : CI GitHub Actions
 `.github/workflows/ci.yml` : `uv venv` + `uv sync --no-install-project --locked`, `compileall -q`,
-`pyflakes`, `pytest` ; déclenchement sur push/PR vers `main` + `workflow_dispatch` ; badge dans le
-README.
+`pyflakes`, `pytest` sur l'arborescence app (`apps/`, `packages/`, `tests/`) ; déclenchement
+**uniquement** sur PR de `dev` vers `main` (ni push, ni `workflow_dispatch`) ; pas de badge README.
 Dépend de : #TSK02
 
 ## TSK06 — Phase 1 : Environnement de développement local documenté

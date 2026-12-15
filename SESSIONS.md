@@ -781,3 +781,39 @@ Aucun.
 
 Commit local (kanban TSK04 → En cours, fiche, SESSIONS.md). **TSK04 en attente de validation
 utilisateur** (réglages Studio effectués). Prochaine tâche : TSK05 (CI) ou TSK06/TSK07.
+
+---
+
+## Séance du 15/12/2026 (5) — TSK05 : workflow CI ajusté à l'arborescence app
+
+### Contexte
+
+TSK04 en cours (secrets Studio réglés par l'utilisateur). Traitement de TSK05 : le workflow CI
+créé le 01/12 ciblait `src/` (inexistant depuis le scaffolding TSK02) → CI rouge garantie sur PR
+dev→main. Option B validée par l'utilisateur.
+
+### Actions réalisées
+
+- `.github/workflows/ci.yml` ajusté : `compileall -q apps packages tests`,
+  `pyflakes apps/api/src apps/worker/src packages/py`, `pytest tests apps/api/tests apps/worker/tests -q` ;
+  suppression de l'étape apt libs Qt et de `QT_QPA_PLATFORM=offscreen` (UI Qt retirée, D1).
+  Déclenchement inchangé : PR `dev`→`main` uniquement. YAML validé.
+- Kanban : description TSK05 alignée (PR uniquement, pas de badge, arborescence app), TSK05 →
+  **En cours** ; fiche créée (`docs/projet/tasks/TSK05_ci_github_actions.md`).
+- Push sur `origin/dev` (autorisation de l'utilisateur).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Cibles CI = `apps`/`packages`/`tests`, lint sur `apps/api/src apps/worker/src packages/py` | Arborescence réelle post-scaffolding ; src/ ne sera pas recréé (TSK07 retire l'UI Qt) |
+| D2 | Suppression étape Qt + offscreen | PySide6 retiré du pyproject depuis TSK02 ; plus de tests Qt |
+
+### Blocages
+
+Aucun. Reste : constat d'une CI verte sur PR dev→main (à l'ouverture de la PR).
+
+### État en fin de séance
+
+Commit poussé sur `origin/dev`. **Prochaines tâches** : TSK06 (doc dev local) ou TSK07
+(alignement AGENTS.md/pyproject, B3).
