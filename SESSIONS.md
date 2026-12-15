@@ -1222,3 +1222,30 @@ Aucun.
 
 Commit local (TSK16), non poussé. Prochaine : **TSK17** (intégration agents dans le worker +
 deploy effectif).
+
+---
+
+## Séance du 15/12/2026 (18) — TSK17 : intégration agents dans le worker (TDD)
+
+### Contexte
+
+TSK16 committée localement (b6463a9). TSK17 : appels agents depuis le worker, sessions one-shot +
+cancel, retry backoff.
+
+### Actions réalisées
+
+- **TDD** : 4 tests d'abord (`test_agents_client.py`, mocks) puis
+  `apps/worker/src/worker/agents_client.py` : `executer_synthese()` (session one-shot, `cancel()`
+  en finally même en erreur, retry 3x backoff exponentiel+jitter base 2 s sur 429/5xx, parsing
+  JSON + validation C1–C6), Protocols `ServiceAgents`/`SessionAgent` mockables, sleep injectable.
+- Dépendances worker += contracts, validation (+ sources workspace root).
+- Suite **96 passed** ; pyflakes OK.
+- Kanban : TSK15/TSK16 → En revue, TSK17 → En cours ; fiche créée.
+
+### Blocages
+
+Aucun. Deploy effectif des agents toujours reporté (clone standalone de agents/).
+
+### État en fin de séance
+
+Commit local (TSK17), non poussé. Prochaine : **TSK18** (workflow du run de tri, phase 6).

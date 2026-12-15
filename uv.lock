@@ -2768,22 +2768,26 @@ name = "workflows-app"
 version = "0.1.0"
 source = { editable = "apps/worker" }
 dependencies = [
+    { name = "contracts" },
     { name = "env" },
     { name = "mistralai" },
     { name = "mistralai-workflows", extra = ["mistralai"] },
     { name = "pydantic" },
     { name = "structlog" },
     { name = "utils" },
+    { name = "validation" },
 ]
 
 [package.metadata]
 requires-dist = [
+    { name = "contracts", editable = "packages/py/contracts" },
     { name = "env", editable = "packages/py/env" },
     { name = "mistralai", specifier = ">=3.6.0" },
     { name = "mistralai-workflows", extras = ["mistralai"], specifier = ">=3.17.1,<4.0.0" },
     { name = "pydantic", specifier = ">=2.14.1" },
     { name = "structlog", specifier = ">=25.5.0" },
     { name = "utils", editable = "packages/py/utils" },
+    { name = "validation", editable = "packages/py/validation" },
 ]
 
 [[package]]
