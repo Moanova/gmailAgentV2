@@ -1275,3 +1275,25 @@ Aucun.
 
 3 commits locaux non poussés (TSK16 b6463a9, TSK17 4dbb77a, TSK18). Prochaine : **TSK19**
 (écritures de libellés étapes 2 et 4) ou TSK20.
+
+---
+
+## Séance du 15/12/2026 (20) — TSK19 : écritures de libellés idempotentes (TDD)
+
+### Contexte
+
+TSK18 faite (3074ed9, local). TSK19 : idempotence des écritures + mode reel. Kanban : règle
+« dépendances en revue » ignorée temporairement (passage en revue groupé à la recette réelle,
+instruction utilisateur).
+
+### Actions réalisées
+
+- **TDD** : 3 tests d'abord (`test_ecritures_libelles.py`) puis idempotence dans
+  `_ecrire_libelles` (`run_tri.py`) : lecture des labelIds actuels via `get_message`, seuls les
+  manquants écrits (D11). mode reel exécuté, dry-run journalisé (règle E).
+- Suite **102 passed** ; pyflakes OK. Fiche TSK19 créée.
+
+### État en fin de séance
+
+4 commits locaux non poussés (TSK16 b6463a9, TSK17 4dbb77a, TSK18 3074ed9, TSK19). Prochaine :
+**TSK20** (interruption propre et reprise) pour finir la phase 6.

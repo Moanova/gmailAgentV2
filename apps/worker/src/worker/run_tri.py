@@ -54,9 +54,14 @@ def _checkpoint(session: Session, run_id: str, etape: str, payload: dict[str, An
 
 
 def _ecrire_libelles(deps: DependancesRun, run_id: str, ids: list[str], cles: list[str]) -> None:
+    """Writes labels, idempotently: a label already on the message is not re-applied
+    (queries built from the registry, D11 — a resumed run never doubles a write)."""
     for id_msg in ids:
-        for cle in cles:
-            deps.outils.appeler("label_message", id=id_msg, ajouter=[deps.resolveur.resoudre(cle)])
+        actuels = set(deps.outils.appeler("get_message", id=id_msg).get("labelIds", []))
+        manquants = [deps.resolveur.resoudre(c) for c in cles]
+        manquants = [l for l in manquants if l not in actuels]
+        if manquants:
+            deps.outils.appeler("label_message", id=id_msg, ajouter=manquants)
 
 
 def orchestrer_run(deps: DependancesRun, *, mode: str, run_id: str) -> RapportFinal:
