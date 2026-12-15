@@ -50,9 +50,9 @@ venv sont dans `.venv\Scripts\` (pas `.venv/bin/`).
 ## 4. Tests et qualité (outillage du dépôt)
 
 ```powershell
-.venv\Scripts\python.exe -m py_compile <fichiers modifies>
-.venv\Scripts\python.exe -m pyflakes src
-.venv\Scripts\python.exe -m pytest tests/ -q
+uv run --all-packages --locked python -m compileall -q apps packages tests
+uv run --all-packages --locked python -m pyflakes apps/api/src apps/worker/src
+uv run --all-packages --locked python -m pytest tests apps/api/tests apps/worker/tests -q
 ```
 
 ## 5. (Optionnel) Mistral CLI local — scaffolding, dev, deploy

@@ -911,3 +911,39 @@ Aucun.
 
 Commit + push sur `origin/dev`. **Prochaine tâche : TSK07** (alignement AGENTS.md/pyproject.toml
 avec D1, lève B3).
+
+---
+
+## Séance du 15/12/2026 (9) — TSK07 : alignement AGENTS.md/pyproject avec D1 (B3 levé)
+
+### Contexte
+
+TSK06 faite (README v2). TSK07 : retirer l'UI Qt du périmètre (D1) dans la doc/outillage.
+Note : l'utilisateur demande de ne **plus pousser que sur instruction explicite** — les
+commits restent locaux.
+
+### Actions réalisées
+
+- `AGENTS.md` aligné : §Commandes (`uv sync --locked --all-packages`, `mistral dev`,
+  `mistral deploy`, tests/compileall via `uv run --all-packages`), §Vérifications (plus de Qt
+  offscreen), §CI (cibles `apps`/`packages`/`tests`, conforme au workflow TSK05).
+- `installation/guide-installation-windows11.md` : commandes tests/lint mises à jour.
+- Vérifié : `pyproject.toml`/`uv.lock` sans PySide6/pywinauto (déjà depuis TSK02) ; grep global
+  clean (AGENTS.md, README, guide, CI, pyproject).
+- `BLOCKERS.md` : **B3 levé** (validation utilisateur requise pour clôture définitive).
+- Kanban : TSK07 → **En cours** ; fiche créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Alignement doc-only côté code déjà fait en TSK02 | le workspace app a remplacé le pyproject v1 |
+
+### Blocages
+
+B3 levé. Aucun ouvert.
+
+### État en fin de séance
+
+Commit **local uniquement** (pas de push, per instruction utilisateur). TSK07 en cours, en
+attente de validation utilisateur.

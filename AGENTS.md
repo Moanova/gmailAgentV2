@@ -34,11 +34,11 @@ Au début de chaque séance de travail, recharger dans le contexte (sans que cel
 
 ## Commandes
 
-- Mettre en place l'environnement (une fois, depuis la racine du dépôt) : `uv venv` puis `uv sync --no-install-project` — installe tout ce qui est verrouillé dans `uv.lock` (voir README §Installation pour la procédure complète, y compris pour un tiers).
-- Lancer l'application : `.venv/bin/python src/main.py` (depuis la racine du dépôt ; `python src/main.py` si le venv est activé).
-- Lancer les tests : `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests/ -q`
-  - `tests/test_application/` (pywinauto, FNxxx) est automatiquement skipped sans session GUI.
-- Vérifier la syntaxe : `.venv/bin/python -m py_compile <fichiers modifiés>`.
+- Mettre en place l'environnement (une fois, depuis la racine du dépôt) : `uv venv` puis `uv sync --locked --all-packages` — installe tout ce qui est verrouillé dans `uv.lock`, y compris les membres du workspace (`apps/api`, `apps/worker`, `packages/py/*`) (voir README §Installation pour la procédure complète, y compris pour un tiers).
+- Développer en local : `mistral dev` (Postgres locale en conteneur Docker, facultatif ; sans Docker, démarrage sans BDD locale ou via `DATABASE_URL` vers une Postgres externe).
+- Déployer : `mistral deploy` (build et déploie le commit poussé sur `dev` ; pas de Docker local requis).
+- Lancer les tests : `uv run --all-packages --locked python -m pytest tests apps/api/tests apps/worker/tests -q`.
+- Vérifier la syntaxe : `uv run --all-packages --locked python -m compileall -q apps packages tests`.
 
 
 ## Environnement reproductible (uv)
@@ -87,14 +87,13 @@ Règle générale : toute action qui met à jour la base de code (séance d'impl
 
 ## Vérifications attendues après chaque modification
 
-1. `.venv/bin/python -m py_compile` sur chaque fichier modifié.
-2. `.venv/bin/python -m pyflakes src` (doit rester clean ; vérifié aussi en CI).
+1. `uv run --all-packages --locked python -m compileall -q apps packages tests`.
+2. `uv run --all-packages --locked python -m pyflakes apps/api/src apps/worker/src` (doit rester clean ; vérifié aussi en CI).
 3. Suite de tests complète (commande ci-dessus).
-4. Pour l'UI Qt : test ciblé offscreen (script jetable, non commité), instancier le composant réel, simuler les événements Qt, vérifier par rendu `QImage` si le point à valider est visuel.
-5. Ne pas lancer l'application en tâche de fond pour tester : préférer les tests offscreen (voir single-instance).
+4. Ne pas lancer l'application en tâche de fond pour tester.
 
 ## CI (GitHub Actions)
 
 - Workflow : `.github/workflows/ci.yml`, déclenché uniquement sur `pull_request` de `dev` vers `main` (branche de base `main`, tête `dev` ; types `opened`/`synchronize`/`reopened`) — ni sur `push`, ni de lancement manuel (`workflow_dispatch`).
-- Étapes : `uv venv` + `uv sync --no-install-project --locked` (échoue si `uv.lock` est périmé : régénérer le lock avec `uv lock` à chaque changement de `pyproject.toml`), libs système Qt (apt), `compileall -q src`, `pyflakes src`, `QT_QPA_PLATFORM=offscreen .venv/bin/python -m pytest tests/ -q`.
-- Le lint porte sur `src/` uniquement (`tests/` a des warnings pyflakes pré-existants, hors scope). Les tests Qt offscreen se skippent proprement si les libs Qt sont absentes.
+- Étapes : `uv sync --locked --all-packages` (échoue si `uv.lock` est périmé : régénérer le lock avec `uv lock` à chaque changement de `pyproject.toml`), `compileall -q apps packages tests`, `pyflakes apps/api/src apps/worker/src`, `uv run --all-packages --locked --no-sync python -m pytest tests apps/api/tests apps/worker/tests -q --ignore=apps/api/tests/test_metrics.py`.
+- Le lint porte sur les sources applicatives (`apps/api/src`, `apps/worker/src`) uniquement ; le code généré des capabilities (`packages/py`) est hors scope.
