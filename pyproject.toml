@@ -3,6 +3,7 @@ name = "app-workspace"
 version = "0.0.1"
 requires-python = ">=3.12,<3.15"
 dependencies = [
+    "mistralai-capabilities-backend-agents==0.1.88",
     "mistralai-capabilities-backend-fastapi==0.1.88",
     "mistralai-capabilities-backend-workflows==0.1.88",
     "mistralai-capabilities-base-core==0.1.88",
@@ -63,6 +64,7 @@ contracts = { workspace = true }
 [tool.uv.workspace]
 members = [
     "apps/*",
+    "apps/agent",
     "apps/api",
     "apps/worker",
     "packages/py/*",
@@ -71,6 +73,7 @@ members = [
 exclude = ["apps/web"]
 
 [tool.uv.exclude-newer-package]
+"mistralai-capabilities-backend-agents" = false
 "mistralai-capabilities-feature-observability" = false
 "mistralai-capabilities-backend-workflows" = false
 "mistralai-capabilities-deployment-apps" = false

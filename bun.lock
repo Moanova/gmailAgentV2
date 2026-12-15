@@ -5,6 +5,7 @@
     "": {
       "name": "app",
       "dependencies": {
+        "@mistralai-capabilities/backend-agents": "0.1.88",
         "@mistralai-capabilities/backend-fastapi": "0.1.88",
         "@mistralai-capabilities/backend-workflows": "0.1.88",
         "@mistralai-capabilities/base-core": "0.1.88",
@@ -172,6 +173,8 @@
     "@jsdevtools/ono": ["@jsdevtools/ono@7.1.3", "", {}, "sha512-4JQNk+3mVzK3xh2rqd6RB4J46qUR19azEHBneZyTZM+c456qOrbbM/5xcR8huNCCcbVt7+UmizG6GuUvPvKUYg=="],
 
     "@lukeed/ms": ["@lukeed/ms@2.0.2", "", {}, "sha512-9I2Zn6+NJLfaGoz9jN3lpwDgAYvfGeNYdbAIjJOqzs4Tpc+VU3Jqq4IofSUBKajiDS8k9fZIg18/z13mpk1bsA=="],
+
+    "@mistralai-capabilities/backend-agents": ["@mistralai-capabilities/backend-agents@0.1.88", "", {}, "sha512-OPeNZgSshX+QZr0u2In/CIeZPOyUiq8R10birwcWCS6UIQlABqTDTjvg4TRQdcq2Oh1W0+o9uHmAT7tRlC2zcg=="],
 
     "@mistralai-capabilities/backend-fastapi": ["@mistralai-capabilities/backend-fastapi@0.1.88", "", {}, "sha512-xjBrSOpv15ilSehYls9yG4VgW11lHI5LPoaryr4oBZiDUoXNP2gvsEWDaZUEYjE+/PsLqdUtAGVIFMTkW4X1/g=="],
 

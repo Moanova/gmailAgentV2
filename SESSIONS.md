@@ -1186,3 +1186,39 @@ Aucun.
 
 Tout est poussé sur `origin/dev`. Phase 3 terminée côté implémentation (TSK11–TSK13).
 Prochaine : **TSK16** (définitions des agents managés, phase 5).
+
+---
+
+## Séance du 15/12/2026 (17) — TSK16 : définitions des agents managés (TDD)
+
+### Contexte
+
+TSK13 poussée (`b3370f4`). TSK16 : prompts versionnés + sortie strict + enums dynamiques + deploy.
+
+### Actions réalisées
+
+- **TDD** : 5 tests d'abord (`agents_def/tests/test_definitions.py`) puis package
+  `agents-def` : prompts `spam.md`/`classification.md` (v1 adaptés v2), `lister_agents()` avec
+  schéma strict (TSK09) + enums dynamiques depuis `config/labels.yaml` + `output_model`.
+- Projet agent `agents/` (hors workspace, path dep) : `spam.py`/`classification.py` instanciant
+  `agents.Agent` (SDK `mistralai-agents>=1.1`, `output_type=classe Pydantic`,
+  `connectors=[agents.connector("gmail")]`) — chargement vérifié. Capability `backend/agents`
+  ajoutée à l'app (module `apps/agent`).
+- Suite **92 passed** ; pyflakes/compileall OK ; CI cible agents_def.
+- **Report** : `mistral agents deploy` refuse dans le repo app (détecte mistral.json kind=app) →
+  déploiement effectif des 2 agents managés reporté à TSK17 (clone standalone du projet agents/).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Définitions dans package `agents-def` + projet `agents/` séparé | versionné avec le code (D4) ; le CLI agents exige un projet hors app |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit local (TSK16), non poussé. Prochaine : **TSK17** (intégration agents dans le worker +
+deploy effectif).
