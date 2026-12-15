@@ -2,6 +2,11 @@
   "schemaVersion": 2,
   "kind": "app",
   "name": "gmailAgentV2",
+  "deployment": {
+    "organizationId": "b17053ee-41fe-46cd-b46c-d12555ae57b1",
+    "workspaceId": "cd2c3de5-9c84-4360-b906-7798c9d2b75a",
+    "appId": "01a27a6b-515e-7244-a19f-8c080d657563"
+  },
   "modules": [
     {
       "type": "app",
