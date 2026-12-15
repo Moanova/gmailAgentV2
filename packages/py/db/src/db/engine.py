@@ -6,8 +6,6 @@ Engines are created lazily so importing this module never opens a connection
 """
 
 import asyncio
-from collections.abc import Iterator
-from contextlib import contextmanager
 
 from env.db import env
 from sqlalchemy import create_engine, exc, text
@@ -85,11 +83,14 @@ def get_sync_engine() -> Engine:
     return _sync_engine
 
 
-@contextmanager
-def session() -> Iterator[Session]:
-    """A sync ``Session`` for request/activity-scoped work (``with session() as s:``)."""
-    with Session(get_sync_engine(), expire_on_commit=False) as s:
-        yield s
+def session() -> Session:
+    """A sync ``Session`` for request/activity-scoped work.
+
+    A plain factory, not a context manager: FastAPI dependencies do ``return prod_session()``
+    and the worker does ``with prod_session() as s:`` — a ``Session`` is itself a context manager,
+    so both call shapes work.
+    """
+    return Session(get_sync_engine(), expire_on_commit=False)
 
 
 def _get_readiness_engine() -> AsyncEngine:

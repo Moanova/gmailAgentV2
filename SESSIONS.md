@@ -1559,3 +1559,10 @@ Le worker est sain (workflows `run-tri` + `purge` enregistrés).
 ### État en fin de séance
 
 Commit **local**. Push + `mistral deploy` nécessaires pour débloquer la recette TSK28.
+
+## Séance du 15/12/2026 (34) — Correctif suite : session() est une fabrique de Session, pas un context manager
+
+Retour logs après 1er redéploiement : `AttributeError: '_GeneratorContextManager' object has no
+attribute 'exec'` dans `lister_runs` — les dépendances FastAPI font `return prod_session()`.
+`session()` renvoie donc directement un `sqlmodel.Session` (qui reste un context manager, donc
+`with prod_session()` marche aussi). Test ajouté. Suite CI 118 passed, pyflakes OK.

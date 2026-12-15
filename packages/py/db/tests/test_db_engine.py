@@ -272,3 +272,18 @@ def test_sync_engine_is_lazy_and_disposal_resets_it() -> None:
     assert engine.get_sync_engine() is sync_engine  # mis en cache
     asyncio.run(engine.dispose_engine())
     assert engine._sync_engine is None
+
+
+@pytest.mark.usefixtures("unreachable_sync")
+def test_session_is_a_plain_factory_returning_a_session() -> None:
+    # Les dépendances FastAPI font `return prod_session()` : session() renvoie la Session
+    # elle-même (qui reste un context manager), pas un context manager externe.
+    from sqlmodel import Session
+
+    from db.engine import session
+
+    s = session()
+    try:
+        assert isinstance(s, Session)
+    finally:
+        s.close()
