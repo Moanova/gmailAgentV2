@@ -1362,3 +1362,23 @@ TSK21 fait (39979d2, local). TSK22 : pages de supervision (phase 8).
 ### État en fin de séance
 
 2 commits locaux non poussés (TSK21 39979d2, TSK22). Prochaine : **TSK23** (page admin) ou push groupé.
+
+---
+
+## Séance du 15/12/2026 (24) — TSK23 : page admin frontend (TDD) + push groupé phase 7-8
+
+### Contexte
+
+TSK21/TSK22 faits localement. TSK23 pour clôturer le frontend (phase 8), puis push de tous les
+commits locaux (instruction utilisateur).
+
+### Actions réalisées
+
+- **TDD** : 6 tests d'abord (`admin/api.test.ts`) puis `admin/api.ts` + page `routes/admin.tsx`
+  (édition libellés, migration, settings, historique — via l'API admin TSK13).
+- 12 tests front passés ; build OK ; suite back **109 passed**.
+- **Push groupé** sur `origin/dev` : TSK21 (39979d2), TSK22 (14f1738), TSK23.
+
+### État en fin de séance
+
+Phase 7–8 (TSK21–TSK23) terminées et poussées. Prochaine phase 9 : **TSK24** (triggers/schedules).
