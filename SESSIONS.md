@@ -985,3 +985,38 @@ Aucun.
 
 Commit **local** (pas de push, per instruction). Prochaine tâche : **TSK09** (schémas JSON
 stricts dynamiques depuis le registre de libellés).
+
+---
+
+## Séance du 15/12/2026 (11) — TSK09 : schémas JSON stricts dynamiques (TDD)
+
+### Contexte
+
+TSK08 committée localement. TSK09 : schémas stricts des agents, enums dynamiques depuis le
+registre. **Méthodologie actée avec l'utilisateur : tests rédigés AVANT le code (TDD)**.
+
+### Actions réalisées
+
+- Tests écrits d'abord (`test_schemas.py`, 6 tests : structure strict, enums registre,
+  enums dynamiques, pas de nom physique, agent inconnu, $defs nettoyés) → collection en échec
+  (module inexistant), puis `schemas.py` implémenté → **14 passed** (8+6), suite complète
+  **45 passed**, pyflakes/compileall OK.
+- `contracts/schemas.py` : `schema_agent_strict(agent, cles_registre)` (format `json_schema`
+  strict, payload sans meta/agent, enums statut/categorie/urgence injectés depuis les clés
+  logiques du registre).
+- Kanban : TSK09 → **En cours** ; fiche créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | TDD (tests avant code) pour les prochaines tâches | demande explicite de l'utilisateur, conforme à AGENTS.md §Implémentation |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+Commit **local** (fb3d349 TSK08 + commit TSK09, pas de push). Prochaine tâche : **TSK10**
+(validation C1–C6 + empreintes + TU).

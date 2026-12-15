@@ -13,10 +13,12 @@ from contracts.models import (
     SyntheseSpam,
     Urgence,
 )
+from contracts.schemas import AgentInconnuError, schema_agent_strict
 
 __all__ = [
     "AGENT_CLASSIFICATION",
     "AGENT_SPAM",
+    "AgentInconnuError",
     "MessageClasse",
     "MessageLu",
     "Meta",
@@ -26,4 +28,5 @@ __all__ = [
     "SyntheseEtape",
     "SyntheseSpam",
     "Urgence",
+    "schema_agent_strict",
 ]
