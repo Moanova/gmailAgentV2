@@ -1535,3 +1535,27 @@ Studio, UI du projet, commandes de tests unitaires). TSK29 créée directement e
 ### État en fin de séance
 
 TSK29 faite ; TSK28 (recette en conditions réelles) reste la dernière tâche ouverte.
+
+---
+
+## Séance du 15/12/2026 (33) — Correctif bloquant TSK28 : `db.engine.session` manquant (ImportError en prod)
+
+### Problème constaté
+Lancement dry-run depuis l'UI bloqué sur « Chargement... » ; logs API : `ImportError: cannot
+import name 'session' from 'db.engine'` (`api/runs/service.py:15`, `get_session`) → chaque
+requête `/api/runs*` en 500. Même import dans `workflows/run_tri.py` et `admin/service.py`.
+Le worker est sain (workflows `run-tri` + `purge` enregistrés).
+
+### Correctif (TDD)
+- Tests d'abord dans `packages/py/db/tests/test_db_engine.py` : normalisation d'URL vers le
+  driver sync psycopg, `session()` yield un `sqlmodel.Session` sans connexion, moteur sync
+  lazy + reset au disposal.
+- `db/engine.py` : `get_sync_engine()` (psycopg, pool par défaut — `InstrumentedPool` est
+  async-only) + `session()` (context manager) + disposal sync dans `dispose_engine()`.
+- Dépendance `psycopg[binary]>=3` ajoutée à `packages/py/db` + `uv.lock` commité avec.
+- 11 nouveaux tests OK (4 erreurs readiness préexistantes hors périmètre CI) ; suite CI
+  **118 passed** ; pyflakes OK (périmètre CI).
+
+### État en fin de séance
+
+Commit **local**. Push + `mistral deploy` nécessaires pour débloquer la recette TSK28.

@@ -223,3 +223,52 @@ async def test_readiness_counts_postgres_out_of_slots_as_reachable(
     assert metric_reader.total("postgres.connection.attempts", refused) == 1
     # /api/health reports through the application pool: there a refusal is a failure either way.
     assert await engine.ping(timeout_s=5.0) is False
+
+
+def _to_sync_url(url: str) -> str:
+    from db.engine import _to_sync_url as f
+
+    return f(url)
+
+
+@pytest.mark.parametrize(
+    ("url", "expected"),
+    [
+        pytest.param("postgresql+asyncpg://u@h/d", "postgresql+psycopg://u@h/d", id="asyncpg"),
+        pytest.param("postgresql://u@h/d", "postgresql+psycopg://u@h/d", id="postgresql"),
+        pytest.param("postgres://u@h/d", "postgresql+psycopg://u@h/d", id="postgres_alias"),
+        pytest.param("sqlite:///x.db", "sqlite:///x.db", id="other_driver_untouched"),
+    ],
+)
+def test_a_database_url_is_normalised_to_the_sync_driver(url: str, expected: str) -> None:
+    assert _to_sync_url(url) == expected
+
+
+@pytest.fixture
+def unreachable_sync(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    monkeypatch.setattr(engine, "env", Env(database_url=_UNREACHABLE, _env_file=None))
+    monkeypatch.setattr(engine, "_sync_engine", None)
+    yield
+
+
+@pytest.mark.usefixtures("unreachable_sync")
+def test_session_yields_a_sqlmodel_session_without_connecting() -> None:
+    from sqlmodel import Session
+
+    from db.engine import session
+
+    with session() as s:
+        assert isinstance(s, Session)
+
+
+@pytest.mark.usefixtures("unreachable_sync")
+def test_sync_engine_is_lazy_and_disposal_resets_it() -> None:
+    import asyncio
+
+    from sqlalchemy.engine import Engine
+
+    sync_engine = engine.get_sync_engine()
+    assert isinstance(sync_engine, Engine)
+    assert engine.get_sync_engine() is sync_engine  # mis en cache
+    asyncio.run(engine.dispose_engine())
+    assert engine._sync_engine is None

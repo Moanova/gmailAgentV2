@@ -1,20 +1,34 @@
-"""Async SQLAlchemy engine and session factory for db.
+"""SQLAlchemy engines and session factories for db: async for the API's probes and hooks,
+sync for the app's services and the worker's activities.
 
-The engine is created lazily so importing this module never opens a connection
+Engines are created lazily so importing this module never opens a connection
 (safe for processes that may run without a database configured).
 """
 
 import asyncio
+from collections.abc import Iterator
+from contextlib import contextmanager
 
 from env.db import env
-from sqlalchemy import exc, text
+from sqlalchemy import create_engine, exc, text
+from sqlalchemy.engine import Engine
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlmodel import Session
 
 from . import _metrics, _tracing
 
 _engine: AsyncEngine | None = None
 _session_maker: async_sessionmaker[AsyncSession] | None = None
 _readiness_engine: AsyncEngine | None = None
+_sync_engine: Engine | None = None
+
+
+def _to_sync_url(url: str) -> str:
+    """The same database through the sync psycopg driver instead of asyncpg."""
+    for prefix in ("postgresql+asyncpg://", "postgresql://", "postgres://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix) :]
+    return url
 
 # Keep below the API readiness probe's timeout (3s), or the probe gives up first and a reachable
 # database reads as unready.
@@ -51,6 +65,31 @@ def get_session_maker() -> async_sessionmaker[AsyncSession]:
             autoflush=False,
         )
     return _session_maker
+
+
+def get_sync_engine() -> Engine:
+    """The sync engine for services and worker activities, built lazily on the same database."""
+    global _sync_engine
+    if _sync_engine is None:
+        # Default QueuePool: the instrumented application pool (InstrumentedPool) is async-only,
+        # and _metrics.instrument skips pool observation for non-async pools.
+        _sync_engine = create_engine(
+            _to_sync_url(env.database_url),
+            echo=env.db_echo,
+            pool_size=env.db_pool_size,
+            max_overflow=env.db_max_overflow,
+            pool_pre_ping=env.db_pool_pre_ping,
+        )
+        _metrics.instrument(_sync_engine)
+        _tracing.instrument(_sync_engine)
+    return _sync_engine
+
+
+@contextmanager
+def session() -> Iterator[Session]:
+    """A sync ``Session`` for request/activity-scoped work (``with session() as s:``)."""
+    with Session(get_sync_engine(), expire_on_commit=False) as s:
+        yield s
 
 
 def _get_readiness_engine() -> AsyncEngine:
@@ -102,7 +141,7 @@ async def readiness_ping(timeout_s: float = _PING_TIMEOUT_S) -> bool:
 
 
 async def dispose_engine() -> None:
-    global _engine, _session_maker, _readiness_engine
+    global _engine, _session_maker, _readiness_engine, _sync_engine
     if _engine is not None:
         await _engine.dispose()
         _engine = None
@@ -110,3 +149,6 @@ async def dispose_engine() -> None:
     if _readiness_engine is not None:
         await _readiness_engine.dispose()
         _readiness_engine = None
+    if _sync_engine is not None:
+        _sync_engine.dispose()
+        _sync_engine = None
