@@ -1297,3 +1297,26 @@ instruction utilisateur).
 
 4 commits locaux non poussés (TSK16 b6463a9, TSK17 4dbb77a, TSK18 3074ed9, TSK19). Prochaine :
 **TSK20** (interruption propre et reprise) pour finir la phase 6.
+
+---
+
+## Séance du 15/12/2026 (21) — TSK20 : interruption propre + reprise (TDD), puis push groupé
+
+### Contexte
+
+TSK19 faite (c17edcd, local). TSK20 pour clôturer la phase 6, puis push de tous les commits
+locaux (instruction utilisateur).
+
+### Actions réalisées
+
+- **TDD** : 2 tests d'abord (reprise depuis checkpoint, interruptre_run) puis dans
+  `run_tri.py` : `orchestrer_run` reprend après le dernier checkpoint (étape spam non rejouée),
+  `interrompre_run` (cancel/terminate, D11).
+- Suite **104 passed** ; pyflakes OK. Fiche TSK20 créée.
+- **Push groupé** de tous les commits locaux sur `origin/dev` : TSK16 (b6463a9), TSK17
+  (4dbb77a), TSK18 (3074ed9), TSK19 (c17edcd), TSK20.
+
+### État en fin de séance
+
+Phase 6 (TSK18–TSK20) terminée côté implémentation, tout poussé. Prochaine phase 7 : **TSK21**
+(API runs/rapports + métriques).

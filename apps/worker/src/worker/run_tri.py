@@ -64,13 +64,36 @@ def _ecrire_libelles(deps: DependancesRun, run_id: str, ids: list[str], cles: li
             deps.outils.appeler("label_message", id=id_msg, ajouter=manquants)
 
 
+def _dernier_checkpoint(session: Session, run_id: str) -> str | None:
+    from sqlmodel import desc, select
+
+    cp = session.exec(
+        select(Checkpoint.etape).where(Checkpoint.run_id == run_id).order_by(desc(Checkpoint.id))
+    ).first()
+    return cp
+
+
+def interrompre_run(session: Session, run_id: str, statut: str = "annule") -> None:
+    """Marks a run as interrupted (cancel/terminate, D11)."""
+    run = session.get(Run, run_id)
+    if run is not None:
+        run.statut = statut
+        run.termine_a = datetime.now(UTC)
+        session.add(run)
+        session.commit()
+
+
 def orchestrer_run(deps: DependancesRun, *, mode: str, run_id: str) -> RapportFinal:
-    """Runs steps 0-6 of the sorting run; returns the final report."""
+    """Runs steps 0-6 of the sorting run; resumes after the last validated checkpoint (D11);
+    returns the final report."""
     session = deps.session
-    run = Run(run_id=run_id, mode=mode, statut="en_cours", demarre_a=datetime.now(UTC))
-    session.add(run)
-    session.commit()
-    _checkpoint(session, run_id, ETAPE_DEMARRAGE, {"mode": mode})
+    run = session.get(Run, run_id)
+    if run is None:
+        run = Run(run_id=run_id, mode=mode, statut="en_cours", demarre_a=datetime.now(UTC))
+        session.add(run)
+        session.commit()
+        _checkpoint(session, run_id, ETAPE_DEMARRAGE, {"mode": mode})
+    dernier = _dernier_checkpoint(session, run_id)
 
     meta = Meta(run_id=run_id, etape="run", agent="orchestrateur")
     synthese_spam = None
@@ -78,9 +101,10 @@ def orchestrer_run(deps: DependancesRun, *, mode: str, run_id: str) -> RapportFi
     statut_global = "succes"
     etape_fautive: str | None = None
     try:
-        synthese_spam = deps.appels.executer("spam", meta, "", ids_reels=set())
-        _checkpoint(session, run_id, ETAPE_SPAM, synthese_spam.model_dump(mode="json"))
-        if synthese_spam.statut == "deplaces":
+        if dernier != ETAPE_SPAM:
+            synthese_spam = deps.appels.executer("spam", meta, "", ids_reels=set())
+            _checkpoint(session, run_id, ETAPE_SPAM, synthese_spam.model_dump(mode="json"))
+        if synthese_spam is not None and synthese_spam.statut == "deplaces":
             _ecrire_libelles(
                 deps, run_id, [m.id for m in synthese_spam.messages],
                 ["suivi.valide-spam", "suivi.traite"],

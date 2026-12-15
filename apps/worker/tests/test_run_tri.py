@@ -106,3 +106,26 @@ def test_mode_reel_execute_les_ecritures(session: Session) -> None:
     orchestrer_run(deps, mode="reel", run_id="run-1")
     assert deps.outils.journal_dry_run == []
     assert "label_message" in deps.outils.appels
+
+
+def test_reprise_depuis_checkpoint_ne_rejoue_pas(session: Session) -> None:
+    from db.models.gmailagent import Checkpoint
+    from datetime import UTC, datetime
+
+    session.add(Run(run_id="run-1", mode="dry-run", statut="en_cours"))
+    session.add(Checkpoint(run_id="run-1", etape="2-spam", payload={}, timestamp=datetime.now(UTC)))
+    session.commit()
+    appels = FauxAppels({"classification": _synthese_classification()})
+    deps = _deps(session, appels)
+    rapport = orchestrer_run(deps, mode="dry-run", run_id="run-1")
+    assert rapport.statut_global == "succes"
+    assert appels.appels == ["classification"]  # spam non rejoué
+
+
+def test_interrompre_run(session: Session) -> None:
+    from worker.run_tri import interrompre_run
+
+    session.add(Run(run_id="run-9", mode="dry-run", statut="en_cours"))
+    session.commit()
+    interrompre_run(session, "run-9", "annule")
+    assert session.get(Run, "run-9").statut == "annule"
