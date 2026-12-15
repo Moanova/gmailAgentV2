@@ -20,15 +20,13 @@ lignes `runs`) — D14. Les libellés Gmail et les secrets ne sont jamais purgu�
 - [x] `apps/worker/src/worker/workflows/purge.py` : workflow `purge` (sandbox-safe : imports
   lourds dans le corps de l'activité), input `{retention_historique_jours: 365}`
 - [x] 4 tests passés ; suite complète **115 passed** ; pyflakes OK
-- [ ] **À faire après le push de fin de phase 9 + redéploiement du worker** : créer le
-  schedule cron hebdomadaire via MCP (`create_workflow_schedule`, workflow `purge`,
-  déploiement `github-moanova-gmailagentv2-worker`, cron `0 3 * * 0` UTC, input
-  `{retention_historique_jours: 365}`) **puis le mettre en pause** (`pause_workflow_schedule`)
-  sur décision utilisateur — la purge automatique n'est pas souhaitée pour l'instant.
-  Motif du report : le workflow `purge` n'est pas encore enregistré côté Studio
-  (`list_workflows` → `run-tri` seul tant que le code n'est pas déployé).
+- [x] Push de fin de phase 9 (`3e8c0c0`) + `mistral deploy` OK ; workflow `purge` enregistré
+  (vérifié via `list_workflows`)
+- [x] Schedule cron créé via MCP : `0 3 * * 0` UTC, input `{retention_historique_jours: 365}`,
+  id `45356413…`, **mis en pause** (`paused: true`, prochaine exécution prévue
+  2026-12-20T03:00:00Z) sur décision utilisateur — réactiver via `resume_workflow_schedule`.
 
 ## Historique
 
 - 15/12/2026 : À faire → **En cours**. Implémentation TDD terminée, tests 115 passed.
-  Commit **local uniquement** (push de fin de phase 9 sur instruction utilisateur).
+  Push `3e8c0c0` + déploiement + schedule `45356413…` créé puis mis en pause.

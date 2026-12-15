@@ -1476,3 +1476,22 @@ Réactivation via `resume_workflow_schedule` quand souhaité.
 
 **Phase 9 terminée** (TSK24 poussée ; TSK25 + TSK26 en commits locaux). Push de fin de phase 9
 et création du schedule `purge` (puis mise en pause) restent à faire sur instruction.
+
+---
+
+## Séance du 15/12/2026 (30) — Clôture phase 9 : push, redéploiement, schedule purge créé puis en pause
+
+### Actions réalisées
+
+- Push `bfd351d` + `3e8c0c0` sur `origin/dev` (`21b574d..3e8c0c0`) sur instruction utilisateur.
+- `mistral deploy` OK : worker `github-moanova-gmailagentv2-worker` redéployé sur `3e8c0c0` ;
+  workflow `purge` bien enregistré (vérifié via `list_workflows`). Avertissement connu
+  `OTEL_METRICS_ENDPOINT`/`WORKFLOWS_BASE_URL` laissés vides volontairement.
+- Schedule cron `purge` créé via MCP : `0 3 * * 0` UTC, input `{retention_historique_jours: 365}`,
+  id `45356413761d57fd9f83ec84ec58a091f65ef5f62548500e968678db1f83d4b4`, **mis en pause**
+  aussitôt (`paused: true`, prochaine exécution prévue 2026-12-20T03:00:00Z).
+- Fiche TSK25 mise à jour.
+
+### État en fin de séance
+
+**Phase 9 terminée et poussée.** Prochaine phase : 10 (TSK27 plan de tests + TU/TI, TSK28 recette).
