@@ -84,3 +84,14 @@ def test_retry_epuise_apres_3_tentatives() -> None:
         executer_synthese(appels, "spam", meta, "entree", ids_reels={"m1"})
     assert session.nb_runs == 3
     assert session.annulee is True
+
+
+def test_appels_agents_expose_executer_comme_methode() -> None:
+    # run_tri appelle deps.appels.executer(...) : la méthode doit exister et déléguer
+    # à executer_synthese (session one-shot, cancel en finally, validation C1-C6).
+    session = FausseSession(SYNTHESE_JSON)
+    appels = _appels(session)
+    meta = Meta(run_id="r1", etape="1-spam", agent="spam")
+    synthese = appels.executer("spam", meta, "entree", ids_reels={"m1"})
+    assert synthese.messages[0].id == "m1"
+    assert session.annulee

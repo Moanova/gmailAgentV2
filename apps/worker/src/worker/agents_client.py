@@ -58,6 +58,10 @@ class AppelsAgents:
                 self._dormir(delai)
         raise ErreurTemporaire("tentatives épuisées")
 
+    def executer(self, agent: str, meta: Meta, entree: str, *, ids_reels: set[str]) -> SyntheseEtape:
+        """One-shot agent call for one step; see :func:`executer_synthese`."""
+        return executer_synthese(self, agent, meta, entree, ids_reels=ids_reels)
+
 
 def executer_synthese(
     appels: AppelsAgents,

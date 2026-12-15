@@ -1585,3 +1585,16 @@ paramètre asyncpg ; libpq/psycopg exige `sslmode`). `_to_sync_url` renomme dés
   de l'exécution plateforme.
 - 4 tests ajoutés (démarrage, cancel, lecture de WORKFLOWS_DEPLOYMENT_NAME, cancel via endpoint) ;
   suite CI **121 passed**, pyflakes OK. Push + deploy faits sur instruction utilisateur.
+
+## Séance du 15/12/2026 (37) — Recette TSK28 : bug AttributeError 'executer' corrigé (TDD)
+
+Run dry-run réel : l'exécution `run-tri` démarrait (le 401 était levé par le redéploiement) puis
+échouait dans l'activité : `AttributeError: 'AppelsAgents' object has no attribute 'executer'`
+(`run_tri.py:105` appelle une méthode que la classe n'avait pas ; les tests passaient grâce au
+faux duck-typé). Ajout de `AppelsAgents.executer()` déléguant à `executer_synthese` + test.
+Suite CI **122 passed**, pyflakes OK. Commit local.
+
+**Blocage suivant identifié** : en prod, `_construire_deps` passe `service=None` à `AppelsAgents` —
+le vrai service d'appel des agents managés n'a jamais été implémenté, et les agents
+spam/classification du projet standalone `agents/` n'ont pas été déployés (seul l'agent générique
+`apps/agent` est enregistré).
