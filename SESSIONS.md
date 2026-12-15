@@ -605,3 +605,48 @@ Aucun nouveau (B3–B6 inchangés dans `BLOCKERS.md`).
 Commits poussés sur `origin/dev` sur demande explicite de l'utilisateur (`ae7bcca` guide corrigé ;
 commit de fin de séance kanban/fiche/SESSIONS). **Prochaine séance : TSK02** (scaffolding
 `mistral init --preset app` dans le bac à sable Vibe Code Web).
+
+---
+
+## Séance du 15/12/2026 — TSK02 : scaffolding de l'app (`mistral init --preset app`)
+
+### Contexte
+
+TSK01 Terminé (séance du 10/12/2026). Démarrage de TSK02 (scaffolding de l'app Mistral Studio dans
+le dépôt) dans le bac à sable Vibe Code Web. Poste utilisateur : clone déjà en place, simple
+`git pull` sur `dev` suffisant pour se synchroniser.
+
+### Actions réalisées
+
+- `mistral init --preset app --yes` exécuté dans un répertoire temporaire (`/tmp/scaffold-app`) car
+  le CLI v0.25.0 exige un dossier vide pour `--here` ; contenu déplacé à la racine du dépôt.
+- Capabilities ajoutées manuellement (non incluses dans le preset) :
+  `mistral apps capability add workflows` (module `apps/worker` + `Dockerfile.worker`) et
+  `mistral apps capability add observability`.
+- `mistral.json` revu : 4 modules — `api` (fastapi, port 3000, route `/api`), `web`
+  (tanstack-start, port 3001, route `/`), `postgres` (managed), `worker` (platform workflows) ;
+  Dockerfiles dans `deploy/docker/` (api, web, worker).
+- Fichiers en conflit fusionnés/remplacés : `.gitattributes` (fusion), `.gitignore` (fusion
+  outillage + node/bun/nx), `.env.example` (remplacé par le template app — nettoyage v2 en TSK04),
+  `pyproject.toml` + `uv.lock` (remplacés par le workspace uv de l'app — outillage dépôt
+  pytest/pyflakes à réintégrer en TSK07).
+- Kanban : TSK02 passée en **En cours** ; fiche créée
+  (`docs/projet/tasks/TSK02_scaffolding_app.md`).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Scaffolding dans un dir temporaire puis déplacement (CLI exige dir vide) | Contrainte du CLI v0.25.0 ; préserve les fichiers existants du dépôt |
+| D2 | `pyproject.toml`/`uv.lock` remplacés par ceux du workspace app | C'est le scaffolding de l'app ; l'outillage du dépôt (pytest/pyflakes sur `src/`/`tests/`) est réintégré en TSK07 avec l'alignement AGENTS.md |
+| D3 | `.env.example` remplacé par le template app | Celui de la v1 contenait `GOOGLE_*` (obsolète en v2) ; TSK04 fera le nettoyage définitif |
+
+### Blocages
+
+Aucun nouveau.
+
+### État en fin de séance
+
+Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur). TSK02 en
+cours — passage en « En revue » après revue utilisateur du `mistral.json` et de la structure
+générée. Prochaine tâche : TSK03 (Dockerfiles + premier `mistral deploy`).
