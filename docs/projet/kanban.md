@@ -26,22 +26,6 @@ sur Mistral Studio, voir [plan-macro.md](plan-macro.md)). Il est organisé en **
 # Tableau du kanban
 
 ## À faire
-TSK03
-TSK04
-TSK05
-TSK06
-TSK07
-TSK08
-TSK09
-TSK10
-TSK11
-TSK12
-TSK13
-TSK14
-TSK15
-TSK16
-TSK17
-TSK18
 TSK19
 TSK20
 TSK21
@@ -58,20 +42,21 @@ TSK06
 TSK07
 TSK08
 TSK09
-TSK10
 TSK13
-TSK17
+TSK18
 
 ## En revue
 TSK02
 TSK03
 TSK04
 TSK05
+TSK10
 TSK11
 TSK12
 TSK14
 TSK15
 TSK16
+TSK17
 
 ## Terminé
 TSK01

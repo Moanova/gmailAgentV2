@@ -1249,3 +1249,29 @@ Aucun. Deploy effectif des agents toujours reporté (clone standalone de agents/
 ### État en fin de séance
 
 Commit local (TSK17), non poussé. Prochaine : **TSK18** (workflow du run de tri, phase 6).
+
+---
+
+## Séance du 15/12/2026 (19) — TSK18 : workflow du run de tri, étapes 0–6 (TDD)
+
+### Contexte
+
+TSK16/TSK17 committées localement. TSK18 : workflow durable du run de tri.
+
+### Actions réalisées
+
+- **TDD** : 3 tests d'abord (`test_run_tri.py`, mocks + SQLite) puis
+  `apps/worker/src/worker/run_tri.py` : `orchestrer_run()` étapes 0–6, checkpoints Postgres,
+  run/rapport/métriques persistés, écritures libellés (dry-run journalisé règle E), rejets
+  C1–C6 → `echec_technique`/`echec_partiel`. Protocols injectables (Outils/Appels/Resolveur).
+- Suite **99 passed** ; pyflakes/compileall OK. Kanban nettoyé (doublons supprimés).
+- Kanban : TSK10/TSK15/TSK17 → En revue, TSK18 → En cours ; fiche créée.
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+3 commits locaux non poussés (TSK16 b6463a9, TSK17 4dbb77a, TSK18). Prochaine : **TSK19**
+(écritures de libellés étapes 2 et 4) ou TSK20.
