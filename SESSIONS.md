@@ -1402,3 +1402,21 @@ préalable : worker actif mais aucun workflow de l'app enregistré → workflow 
 ### État en fin de séance
 
 À compléter après deploy/schedule.
+
+---
+
+## Séance du 15/12/2026 (26) — TSK24 terminée : workflow run-tri déployé + schedule cron
+
+### Actions réalisées
+
+- Workflow `run-tri` déployé et enregistré (vérifié via API workflows). Fix : erreur sandbox
+  Temporal (`RestrictedWorkflowAccessError` sur pathlib) → imports lourds déplacés dans le corps
+  de l'activité ; redéploiement OK (worker/api/web/agent tous déployés).
+- Schedule cron créé (MCP) : `0 7 * * *` UTC, input `{mode: "dry-run"}`, `overlap=1` (skip si
+  run en cours), id `a3df42f0…`, next run 2026-12-16T07:00:00Z. Déclenchement manuel déjà OK
+  (API/UI).
+- Push `3b93fd5` (fix sandbox) sur `origin/dev`.
+
+### État en fin de séance
+
+**Phase 9 en cours** : TSK24 faite ; reste TSK25 (purge planifiée), TSK26 (observabilité).

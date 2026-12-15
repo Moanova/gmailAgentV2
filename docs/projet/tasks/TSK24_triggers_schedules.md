@@ -13,9 +13,10 @@ déclenchement manuel via UI/API (fait en TSK21/22).
 - [x] Workflow Temporal `worker/workflows/run_tri.py` : `@workflow.define(name="run-tri")` +
   activité déléguant à `orchestrer_run` (TSK18), input `{mode, run_id?}` (D9)
 - [x] 2 tests passés ; suite **111 passed** ; pyflakes OK
-- [ ] Push + `mistral deploy` + vérification enregistrement `run-tri` (en cours)
-- [ ] Schedule cron Studio (politique d'overlap) via MCP
-- [ ] Fiche à jour ; SESSIONS.md
+- [x] Push + `mistral deploy` OK (tous modules dont agent) ; `run-tri` enregistré (vérifié via API)
+- [x] Schedule cron créé via MCP : `0 7 * * *` UTC, input `{mode: "dry-run"}`, overlap=1 (skip),
+  id `a3df42f0…`, prochaine exécution 2026-12-16T07:00:00Z
+- [x] Fix sandbox Temporal (imports lourds déplacés dans le corps de l'activité)
 
 ## Historique
 
