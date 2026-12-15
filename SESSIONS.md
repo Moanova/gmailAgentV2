@@ -1091,3 +1091,37 @@ Aucun.
 
 Commit local (TSK11), non poussé. Prochaine tâche : **TSK12** (résolution runtime des
 libellés clé → labelId via list_labels).
+
+---
+
+## Séance du 15/12/2026 (14) — TSK14 en revue (connecteur gmail déjà authentifié) + TSK15 couche outils (TDD)
+
+### Contexte
+
+Vérification TSK14 via MCP : connecteur `gmail` actif et authentifié (consentement déjà fait),
+15 outils exposés (allow-list présent). TSK14 → En revue. Ordre révisé acté : TSK15 avant
+TSK12 (TSK12 consomme list_labels/create_label de la couche outils) — dépendance #TSK15 ajoutée
+sur TSK12 dans le kanban.
+
+### Actions réalisées
+
+- **TDD** TSK15 : 7 tests d'abord (mock `FauxConnecteur`) puis `apps/worker/src/worker/tools.py`
+  (`OutilsGmail` : allow-list 5 outils, requête `search_threads` imposée `in:unread` D54,
+  dry-run journalisé sans exécution règle E, plafond anti-boucle 500, cache list_labels par run).
+- 7 tests passés ; suite **75 passed** ; pyflakes OK.
+- Kanban : TSK14 → En revue, TSK15 → En cours ; fiche TSK15 créée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | TSK15 avant TSK12 | TSK12 consomme list_labels/create_label fournis par la couche outils |
+
+### Blocages
+
+Aucun.
+
+### État en fin de séance
+
+2 commits locaux non poussés (TSK11 6b964d7, TSK15). Prochaine tâche : **TSK12** (résolution
+runtime des libellés via la couche outils).
