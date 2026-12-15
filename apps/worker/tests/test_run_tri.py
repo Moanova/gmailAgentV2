@@ -8,7 +8,7 @@ from sqlmodel import Session, SQLModel, select
 
 import db.models  # noqa: F401
 from contracts import MessageClasse, Meta, MessageLu, RapportFinal, ResumeRun, SyntheseClassification, SyntheseSpam
-from db.models.gmailagent import Checkpoint, Run
+from db.models.gmailagent import Checkpoint, Metrique, Run
 from validation import SyntheseInvalideError
 from worker.run_tri import DependancesRun, orchestrer_run
 
@@ -106,6 +106,16 @@ def test_mode_reel_execute_les_ecritures(session: Session) -> None:
     orchestrer_run(deps, mode="reel", run_id="run-1")
     assert deps.outils.journal_dry_run == []
     assert "label_message" in deps.outils.appels
+
+
+def test_metrique_duree_reelle_persistee(session: Session) -> None:
+    """TSK26 (D5): the persisted per-run metric carries the real duration, not 0."""
+    deps = _deps(session, FauxAppels({"spam": _synthese_spam(), "classification": _synthese_classification()}))
+    orchestrer_run(deps, mode="dry-run", run_id="run-1")
+    run = session.get(Run, "run-1")
+    metrique = session.exec(select(Metrique).where(Metrique.run_id == "run-1")).one()
+    assert run.termine_a is not None
+    assert metrique.duree_s == pytest.approx((run.termine_a - run.demarre_a).total_seconds())
 
 
 def test_reprise_depuis_checkpoint_ne_rejoue_pas(session: Session) -> None:

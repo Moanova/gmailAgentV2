@@ -30,6 +30,7 @@ class RunOut(BaseModel):
     demarre_a: str | None = None
     termine_a: str | None = None
     erreur: str | None = None
+    metriques: dict[str, Any] | None = None
 
 
 class RapportOut(BaseModel):

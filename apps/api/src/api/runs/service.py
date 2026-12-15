@@ -8,7 +8,7 @@ from typing import Annotated, Any, Protocol
 from fastapi import Depends
 from sqlmodel import Session, desc, select
 
-from db.models.gmailagent import Rapport, Run
+from db.models.gmailagent import Metrique, Rapport, Run
 
 
 def get_session() -> Session:
@@ -40,6 +40,9 @@ class ModeInvalideError(ValueError):
 
 def lister_runs(session: Session) -> list[dict[str, Any]]:
     runs = session.exec(select(Run).order_by(desc(Run.demarre_a))).all()
+    metriques = {
+        m.run_id: m for m in session.exec(select(Metrique)).all()
+    }
     return [
         {
             "run_id": r.run_id,
@@ -48,6 +51,16 @@ def lister_runs(session: Session) -> list[dict[str, Any]]:
             "demarre_a": r.demarre_a.isoformat(),
             "termine_a": r.termine_a.isoformat() if r.termine_a else None,
             "erreur": r.erreur,
+            "metriques": (
+                {
+                    "duree_s": m.duree_s,
+                    "tokens_entree": m.tokens_entree,
+                    "tokens_sortie": m.tokens_sortie,
+                    "tokens_cache": m.tokens_cache,
+                }
+                if (m := metriques.get(r.run_id))
+                else None
+            ),
         }
         for r in runs
     ]

@@ -9,7 +9,7 @@ from sqlmodel import Session, SQLModel
 import db.models  # noqa: F401
 from api.main import create_app
 from api.runs.service import LanceurWorkflow, get_lanceur, get_session
-from db.models.gmailagent import Rapport, Run
+from db.models.gmailagent import Metrique, Rapport, Run
 from mistralai_capabilities.fastapi.hooks import FastAPIHooks
 from utils.mistral import CallerCredentials, install_caller_credentials
 
@@ -54,6 +54,24 @@ def test_get_runs_liste(session: Session, client: TestClient) -> None:
     r = client.get("/api/runs")
     assert r.status_code == 200
     assert any(x["run_id"] == "r1" for x in r.json())
+
+
+def test_get_runs_expose_les_metriques_du_run(session: Session, client: TestClient) -> None:
+    """TSK26 (D5): per-run metrics are exposed through the runs API."""
+    session.add(Run(run_id="r1", mode="dry-run", statut="succes"))
+    session.add(Run(run_id="r2", mode="dry-run", statut="en_cours"))
+    session.add(Metrique(run_id="r1", duree_s=12.5, tokens_entree=100, tokens_sortie=40, tokens_cache=10))
+    session.commit()
+    r = client.get("/api/runs")
+    assert r.status_code == 200
+    entries = {x["run_id"]: x for x in r.json()}
+    assert entries["r1"]["metriques"] == {
+        "duree_s": 12.5,
+        "tokens_entree": 100,
+        "tokens_sortie": 40,
+        "tokens_cache": 10,
+    }
+    assert entries["r2"]["metriques"] is None
 
 
 def test_get_rapport(session: Session, client: TestClient) -> None:

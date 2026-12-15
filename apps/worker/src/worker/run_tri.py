@@ -139,8 +139,9 @@ def orchestrer_run(deps: DependancesRun, *, mode: str, run_id: str) -> RapportFi
         run.statut = "succes"
         run.termine_a = datetime.now(UTC)
 
+    fin = run.termine_a or datetime.now(UTC)
     session.add(Rapport(run_id=run_id, rapport=rapport.model_dump(mode="json")))
-    session.add(Metrique(run_id=run_id, duree_s=0.0))
+    session.add(Metrique(run_id=run_id, duree_s=(fin - run.demarre_a).total_seconds()))
     _checkpoint(session, run_id, ETAPE_RAPPORT, rapport.model_dump(mode="json"))
     session.commit()
     return rapport

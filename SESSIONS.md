@@ -1451,3 +1451,28 @@ Réactivation via `resume_workflow_schedule` quand souhaité.
 ### État en fin de séance
 
 **Phase 9** : TSK24 et TSK25 faites (non poussées pour TSK25) ; reste TSK26 (observabilité).
+
+---
+
+## Séance du 15/12/2026 (29) — TSK26 (phase 9) : observabilité, implémentation TDD, commit local
+
+### Actions réalisées
+
+- **Vérification plateforme (B6)** : doc Mistral — envoi de traces OK avec une simple clé API
+  (tout plan, compte pro individuel inclus) ; lecture Studio (Trace Explorer, `/v1/observability/*`)
+  = org Enterprise + rôle. Décision actée : vérification B6 **côté client** uniquement,
+  `OBSERVABILITY_READ_ENABLED` reste `false`, rétention 30 j natif confirmée.
+- **TDD redaction** : test dans `tests/test_observability_config.py` (span avec email + bearer
+  exporté via `RedactingSpanExporter` → `[REDACTED]`, attributs sûrs intacts).
+- **TDD métriques par run via l'API (D5)** : `lister_runs` joint `metriques`, `RunOut.metriques`
+  = `{duree_s, tokens_entree, tokens_sortie, tokens_cache} | null` ; test dans `test_runs.py`.
+- **TDD durée réelle** : `orchestrer_run` persiste `duree_s = termine_a - demarre_a` (au lieu
+  de 0.0) ; test dans `test_run_tri.py`. Tokens restant à 0 tant que le service agents réel
+  n'expose pas l'`usage` (agents managés non déployés).
+- Suite complète **118 passed**, pyflakes OK (périmètre CI). Kanban : TSK26 → En cours.
+  Fiche TSK26 créée. Commit **local uniquement** (push de fin de phase 9).
+
+### État en fin de séance
+
+**Phase 9 terminée** (TSK24 poussée ; TSK25 + TSK26 en commits locaux). Push de fin de phase 9
+et création du schedule `purge` (puis mise en pause) restent à faire sur instruction.
