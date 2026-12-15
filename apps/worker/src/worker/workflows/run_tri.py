@@ -1,7 +1,9 @@
 """Workflow `run-tri` (TSK24): durable sorting run, steps 0-6 via orchestrer_run (TSK18).
 
 Discovered by the worker entrypoint; started manually (API/UI, TSK21-22) or by the cron
-schedule (TSK24).
+schedule (TSK24). Temporal sandbox rule: this module imports nothing non-deterministic at
+module level — all heavy imports live inside the activity body (activities run outside the
+sandbox).
 """
 
 from typing import Any
@@ -10,23 +12,21 @@ from pydantic import BaseModel
 
 import mistralai.workflows as workflows
 
-import worker.run_tri as run_tri
-
 
 class RunTriInput(BaseModel):
     mode: str = "dry-run"
     run_id: str | None = None
 
 
-def _construire_deps(run_id: str, mode: str) -> run_tri.DependancesRun:
-    """Production dependencies (DB session, Gmail tools, agents client, label resolver);
-    connectors/services are wired at deployment."""
+def _construire_deps(run_id: str, mode: str):
+    """Production dependencies; imported here (activity context, outside the workflow sandbox)."""
     from db.engine import session as prod_session
     from labels import ResolveurLibelles
     from worker.agents_client import AppelsAgents
+    from worker.run_tri import DependancesRun
     from worker.tools import OutilsGmail
 
-    return run_tri.DependancesRun(
+    return DependancesRun(
         outils=OutilsGmail(connecteur=None, mode=mode, run_id=run_id),
         appels=AppelsAgents(service=None),
         session=prod_session(),
@@ -38,6 +38,8 @@ def _construire_deps(run_id: str, mode: str) -> run_tri.DependancesRun:
 async def activite_run_tri(input: dict[str, Any]) -> dict[str, Any]:
     """One activity for the whole run: delegates to orchestrer_run (TSK18)."""
     import uuid
+
+    import worker.run_tri as run_tri
 
     run_id = input.get("run_id") or uuid.uuid4().hex
     mode = input.get("mode", "dry-run")
