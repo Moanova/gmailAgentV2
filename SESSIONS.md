@@ -650,3 +650,45 @@ Aucun nouveau.
 Commit local sur `dev` (push sur `origin/dev` sur demande explicite de l'utilisateur). TSK02 en
 cours — passage en « En revue » après revue utilisateur du `mistral.json` et de la structure
 générée. Prochaine tâche : TSK03 (Dockerfiles + premier `mistral deploy`).
+
+---
+
+## Séance du 15/12/2026 (2) — TSK03 : scaffolding OK, déploiement bloqué (plan INDIVIDUAL)
+
+### Contexte
+
+TSK02 poussée sur `origin/dev` sur autorisation explicite (`25790b8`), puis kanban TSK02 → En
+revue / TSK03 → En cours (`40f836e`, poussé). Lancement de `mistral deploy` pour TSK03.
+
+### Actions réalisées
+
+- `mistral deploy --yes --json` exécuté deux fois depuis le bac à sable (clé API service account
+  présente en env `MISTRAL_API_KEY`, contexte TSC | Général) :
+  - 1er essai : refusé car 2 changements non commités (kanban + fiche TSK03) → commit + push
+    (`40f836e`) puis relance ;
+  - 2e essai : déploiement refusé (exit 3, code `auth`) : « Your plan does not include Apps.
+    Upgrade to pay-as-you-go to create apps ». Commit ciblé correctement (`40f836e`, branche dev).
+- Vérification via MCP (`whoami`, `list_apps`, `get_usage_limits`) : compte Thomas Soucheleau,
+  org TSC / workspace Général, plan **INDIVIDUAL**, `api_payg_active: false`, 0 app.
+- `BLOCKERS.md` : **B2 réouvert** — le plan INDIVIDUAL n'inclut pas les Apps ; upgrade
+  pay-as-you-go requis (action utilisateur, décision de coût).
+- Fiche TSK03 mise à jour (journal du blocage). Kanban : TSK02 En revue, TSK03 En cours (bloquée).
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | B2 réouvert (plan INDIVIDUAL constaté, contredit la levée du 30/11) | `get_usage_limits` fait foi : `plan=INDIVIDUAL`, `api_payg_active=false` |
+| D2 | TSK03 maintenue en « En cours » mais bloquée | Le scaffolding est prêt ; seul le déploiement manque, en attente de l'upgrade |
+
+### Blocages
+
+**B2 réouvert** : plan INDIVIDUAL → pas d'Apps. Action utilisateur : upgrade pay-as-you-go depuis
+console.mistral.ai/upgrade, puis relancer `mistral deploy`.
+
+### État en fin de séance
+
+Commits poussés sur `origin/dev` sur autorisation explicite (`25790b8` TSK02, `40f836e` kanban
+TSK03). Commit local en cours (BLOCKERS.md + fiche + SESSIONS.md). **TSK03 bloquée sur B2** :
+attente upgrade pay-as-you-go par l'utilisateur. Prochaine action : relancer `mistral deploy` puis
+vérifier URL web / API / worker / Postgres.
