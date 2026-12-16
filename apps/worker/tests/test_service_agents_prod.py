@@ -120,3 +120,26 @@ def test_depuis_env_lit_les_ids(monkeypatch: pytest.MonkeyPatch) -> None:
     service.creer_session("spam")
     service.creer_session("classification")
     assert charges == ["id-spam-env", "id-class-env"]
+
+
+def test_cle_api_lue_depuis_token_sa(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
+    from worker.service_agents import _cle_api, _charger_agent
+    import worker.service_agents as sa
+
+    token = tmp_path / "sa-token"
+    token.write_text("tok-123\n")
+    monkeypatch.setenv("MISTRAL_SA_TOKEN_PATH", str(token))
+    monkeypatch.delenv("MISTRAL_API_KEY", raising=False)
+    assert _cle_api() == "tok-123"
+
+    appels: list = []
+    monkeypatch.setattr(sa.sdk_agents.Agent, "load_from", lambda **kw: appels.append(kw) or "handle")
+    assert _charger_agent("id-spam") == "handle"
+    assert appels == [{"agent_id": "id-spam", "api_key": "tok-123"}]
+
+
+def test_cle_api_repli_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    from worker.service_agents import _cle_api
+    monkeypatch.delenv("MISTRAL_SA_TOKEN_PATH", raising=False)
+    monkeypatch.setenv("MISTRAL_API_KEY", "env-key")
+    assert _cle_api() == "env-key"
