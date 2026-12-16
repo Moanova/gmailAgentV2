@@ -28,20 +28,24 @@ def _cle_api() -> str | None:
     return os.environ.get("MISTRAL_API_KEY") or None
 
 
-def _client_workflow() -> Any | None:
-    """Mistral client of the running workflow (RunAs.AUTO): inside an on-behalf-of workflow it
-    resolves to the triggering user, which a hardened agent session needs for its connectors.
-    Outside a workflow (tests, local) it raises and we fall back to the API key."""
+def _client_agents_depuis_workflow() -> Any | None:
+    """Agents SDK client sharing the HTTP transport of the workflow's Mistral client
+    (RunAs.AUTO): inside an on-behalf-of workflow that transport carries the triggering user's
+    identity, which a hardened agent session needs for its connectors. Outside a workflow
+    (tests, local) this raises and we fall back to the API key."""
     try:
         from mistralai.workflows.client import get_mistral_client
 
-        return get_mistral_client()
+        http = get_mistral_client().sdk_configuration.async_client
+        if http is None:
+            return None
+        return sdk_agents.Client(async_client=http)
     except Exception:
         return None
 
 
 def _charger_agent(agent_id: str) -> Any:
-    client = _client_workflow()
+    client = _client_agents_depuis_workflow()
     if client is not None:
         return sdk_agents.Agent.load_from(agent_id=agent_id, client=client)
     return sdk_agents.Agent.load_from(agent_id=agent_id, api_key=_cle_api())

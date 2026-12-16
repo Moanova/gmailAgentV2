@@ -136,7 +136,7 @@ def test_cle_api_lue_depuis_token_sa(monkeypatch: pytest.MonkeyPatch, tmp_path) 
 
     appels: list = []
     monkeypatch.setattr(sa.sdk_agents.Agent, "load_from", lambda **kw: appels.append(kw) or "handle")
-    monkeypatch.setattr(sa, "_client_workflow", lambda: None)
+    monkeypatch.setattr(sa, "_client_agents_depuis_workflow", lambda: None)
     assert _charger_agent("id-spam") == "handle"
     assert appels == [{"agent_id": "id-spam", "api_key": "tok-123"}]
 
@@ -153,7 +153,7 @@ def test_chargeur_prefere_client_workflow(monkeypatch: pytest.MonkeyPatch) -> No
 
     appels: list = []
     monkeypatch.setattr(sa.sdk_agents.Agent, "load_from", lambda **kw: appels.append(kw) or "handle")
-    monkeypatch.setattr(sa, "_client_workflow", lambda: "client-obo")
+    monkeypatch.setattr(sa, "_client_agents_depuis_workflow", lambda: "client-obo")
     assert sa._charger_agent("id-spam") == "handle"
     assert appels == [{"agent_id": "id-spam", "client": "client-obo"}]
 
@@ -167,6 +167,6 @@ def test_chargeur_repli_cle_api_hors_workflow(monkeypatch: pytest.MonkeyPatch, t
     monkeypatch.delenv("MISTRAL_API_KEY", raising=False)
     appels: list = []
     monkeypatch.setattr(sa.sdk_agents.Agent, "load_from", lambda **kw: appels.append(kw) or "handle")
-    monkeypatch.setattr(sa, "_client_workflow", lambda: None)
+    monkeypatch.setattr(sa, "_client_agents_depuis_workflow", lambda: None)
     assert sa._charger_agent("id-spam") == "handle"
     assert appels == [{"agent_id": "id-spam", "api_key": "tok-xyz"}]
