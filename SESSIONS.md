@@ -1729,3 +1729,15 @@ Test direct depuis le bac à sable : `start_session` + `run` + `cancel` vers l'a
 POST /v2/agents/sessions — le workflow de session de l'agent ne démarre pas, cause probable :
 connecteur Gmail non rattaché aux agents déployés (étape 8, action Studio utilisateur).
 Suite CI : 135 passed. Commits poussés : `6f0ee90`, `bb75ade`, `ab090e6`, `7802622`.
+
+---
+
+## Séance du 16/12/2026 (5) — TSK30 recette : le 502 vient du démarrage de la session agent (connecteur gmail)
+
+`run-tri` passé en `on_behalf_of=True` (`f71e611`, déployé) + `agents.Client` sur le transport OBO du
+workflow (`e0e8c6f`). Toujours 502 « Workflow start failed » au POST /v2/agents/sessions depuis le
+worker. Test bac à sable : `start_session` OK et run simple OK, mais un run qui appelle le
+connecteur gmail **bloque > 300 s** → le workflow de session de l'agent démarre mais coince sur
+l'autorisation OAuth du connecteur gmail pour l'agent (pas de consentement au niveau agent).
+Piste : Studio → Managed Agents → sessions de `spam`/`classification` : chercher une session en
+attente d'autorisation (auth_url) et la valider. Suite CI : 137 passed.
