@@ -14,13 +14,16 @@ via des sessions one-shot annulées en fin de run (TSK17).
   `AttributeError` en prod à l'étape 1 (corrigé pour la méthode `executer`, mais le service
   reste à brancher).
 - Les agents `spam`/`classification` du projet `agents/` **n'ont pas été déployés** : le CLI
-  refuse de déployer depuis le dépôt app ; il faut un clone standalone. Seul l'agent générique
-  `apps/agent` (`agent-github-moanova-gmailagentv2-agent`) est enregistré.
+  refuse à la racine du dépôt app (il y détecte `mistral.json` kind=app). Aucun clone/second
+  dépôt nécessaire : la doc supporte le monorepo, on lance `mistral agents deploy agents/` depuis
+  le dépôt (working directory `agents/`). Seul l'agent générique `apps/agent`
+  (`agent-github-moanova-gmailagentv2-agent`) est enregistré.
 
 ## Sous-tâches
 
-- [ ] Déployer le projet `agents/` (spam + classification) en agents managés (clone standalone
-  hors dépôt app, `mistral agents deploy` / `agents deploy`) ; récupérer les IDs/noms
+- [ ] Déployer le projet `agents/` (spam + classification) en agents managés
+  (`mistral agents deploy agents/` depuis le dépôt — monorepo, working directory `agents/`) ;
+  récupérer les IDs/noms
 - [ ] Variables d'env des identifiants d'agents (Secrets/env du worker)
 - [ ] **TDD** : tests du `ServiceAgents` de prod (fake client SDK : création session, run,
   cancel ; mapping nom d'agent → agent_id)
@@ -31,8 +34,8 @@ via des sessions one-shot annulées en fin de run (TSK17).
 
 ## Répartition
 
-- **Agent (moi)** : code (TDD), env, commits, push sur instruction, `mistral deploy`, clone
-  standalone + déploiement des agents (avec ton feu vert, action plateforme).
+- **Agent (moi)** : code (TDD), env, commits, push sur instruction, `mistral deploy`, déploiement
+  des agents via `mistral agents deploy agents/` (avec ton feu vert, action plateforme).
 - **Utilisateur** : feu verts (push, déploiements), et confirmation que le connecteur Gmail
   est bien rattaché aux agents déployés (consentement déjà donné pour l'app).
 

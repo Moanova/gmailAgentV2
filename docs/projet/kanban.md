@@ -257,7 +257,8 @@ déployée, modules, Secrets), utilisation de l'UI du projet (pages `/runs`, dé
 Dépend de : aucune
 
 ## TSK30 — Phase 10 : Branchement des agents managés spam/classification (bloqueur recette TSK28)
-Déployer les agents managés `spam`/`classification` (projet standalone `agents/`) et implémenter le
+Déployer les agents managés `spam`/`classification` (sous-projet `agents/` du dépôt, déployé avec
+`mistral agents deploy agents/` — monorepo supporté, aucun second dépôt GitHub) et implémenter le
 `ServiceAgents` de production du worker (sessions one-shot vers les agents déployés, cancel en fin
 de run, TDD), avec les identifiants des agents en variable d'env. Débloque le dry-run réel.
 Dépend de : #TSK16, #TSK17

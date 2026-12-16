@@ -17,8 +17,9 @@ spam et classification ; `agents deploy` (D4).
   `agents.Agent(model, name, instructions, connectors=[agents.connector("gmail")],
   output_type=...)` — chargement vérifié (`mistralai-agents>=1.1`)
 - [x] 5 tests passés ; suite **92 passed** ; pyflakes/compileall OK ; CI cible `agents_def/tests`
-- [ ] `agents deploy` effectif des 2 agents managés — reporté à TSK17 (le CLI refuse dans le
-  repo app ; à lancer depuis un clone standalone du projet `agents/` poussé sur GitHub)
+- [ ] `agents deploy` effectif des 2 agents managés — reporté à TSK30 (le CLI refuse à la racine
+  du dépôt app, qui contient `mistral.json` kind=app ; à lancer depuis le sous-dossier :
+  `mistral agents deploy agents/`, monorepo supporté par la doc, aucun second dépôt GitHub)
 - [x] Kanban TSK16 → En cours ; commit local
 
 ## Journal
