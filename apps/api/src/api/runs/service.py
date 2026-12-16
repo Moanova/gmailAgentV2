@@ -43,9 +43,20 @@ class LanceurWorkflows:
         asyncio.run(self._annuler_async(run_id))
 
     async def _lancer_async(self, run_id: str, mode: str) -> None:
-        from mistralai_capabilities.workflows import client as workflows_client
+        from utils.mistral import caller_credentials
 
-        client = await workflows_client.get_client()
+        cred = caller_credentials()
+        if cred is not None:
+            # run-tri is on_behalf_of=True: start it as the calling user (gateway SSO token),
+            # not as the app's service account, so the worker gets a triggering user identity
+            # and can open hardened agent sessions (TSK30).
+            from mistralai.client import Mistral
+
+            client = Mistral(api_key=cred.token, server_url=cred.server_url)
+        else:
+            from mistralai_capabilities.workflows import client as workflows_client
+
+            client = await workflows_client.get_client()
         await client.workflows.execute_workflow_async(
             workflow_identifier="run-tri",
             execution_id=run_id,

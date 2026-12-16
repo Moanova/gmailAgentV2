@@ -158,6 +158,39 @@ def test_lanceur_demarre_run_tri_sur_le_deploiement_worker(monkeypatch) -> None:
     assert kwargs["deployment_name"] == "github-moanova-gmailagentv2-worker"
 
 
+def test_lanceur_demarre_avec_le_token_du_caller_quand_dispo(monkeypatch) -> None:
+    from api.runs.service import LanceurWorkflows
+    from utils.mistral import CallerCredentials, install_caller_credentials
+
+    install_caller_credentials(lambda: CallerCredentials(server_url="http://t", token="tok-user"))
+    try:
+        faux = FauxClientWorkflows()
+        creds: dict = {}
+
+        class FauxMistral:
+            def __init__(self, api_key=None, server_url=None, **kw) -> None:
+                creds.update(api_key=api_key, server_url=server_url)
+                self.workflows = faux.workflows
+
+        monkeypatch.setattr("mistralai.client.Mistral", FauxMistral)
+        LanceurWorkflows("w").lancer("r1", "dry-run")
+        assert creds == {"api_key": "tok-user", "server_url": "http://t"}
+        assert faux.sink and faux.sink[0][0] == "execute"
+    finally:
+        install_caller_credentials(None)
+
+
+def test_lanceur_repli_client_app_sans_caller(monkeypatch) -> None:
+    from api.runs.service import LanceurWorkflows
+    from utils.mistral import install_caller_credentials
+
+    install_caller_credentials(None)
+    faux = FauxClientWorkflows()
+    _patch_client_workflows(monkeypatch, faux)
+    LanceurWorkflows("w").lancer("r1", "dry-run")
+    assert faux.sink and faux.sink[0][0] == "execute"
+
+
 def test_lanceur_annule_l_execution_du_run(monkeypatch) -> None:
     from api.runs.service import LanceurWorkflows
 
