@@ -1704,3 +1704,12 @@ SESSIONS.md commités localement.
 
 TSK30 étapes 1–5 terminées. Reste étape 6 : push + `mistral deploy` (redémarrage du worker pour
 prendre les env en compte) + relance du dry-run réel (débloque la recette TSK28).
+
+---
+
+## Séance du 16/12/2026 (3) — TSK30 étape 6 : push + deploy OK
+
+Push `39fef7d` + `7a553f7` sur `origin/dev` (feu vert utilisateur) puis `mistral deploy` OK :
+worker `github-moanova-gmailagentv2-worker` actif sur le commit `7a553f7`, agents managés
+`spam` (`01a27f4d-…`) et `classification` (`01a27f4f-…`) toujours live (1 worker chacun).
+Reste : dry-run réel lancé depuis l'UI du projet par l'utilisateur (TSK28).

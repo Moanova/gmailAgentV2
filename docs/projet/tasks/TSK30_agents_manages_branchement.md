@@ -38,7 +38,9 @@ via des sessions one-shot annulées en fin de run (TSK17).
   sessions one-shot via `mistralai.agents` `Agent.load_from(agent_id=...)`, cancel en `finally`
   côté `agents_client.executer_synthese`) ; dépendance `mistralai-agents>=1.1` ajoutée au worker
 - [x] `_construire_deps` branche le vrai service (`service_agents_prod_depuis_env()`)
-- [ ] Push + `mistral deploy` + relance du dry-run réel (TSK28)
+- [x] Push (`7a553f7`) + `mistral deploy` faits le 16/12/2026 — worker redémarré actif sur le
+  commit, agents `spam`/`classification` toujours live
+- [ ] Relance du dry-run réel depuis l'UI du projet (TSK28) — **action utilisateur**
 
 ## Répartition
 
@@ -49,10 +51,9 @@ via des sessions one-shot annulées en fin de run (TSK17).
 
 ## Historique
 
-- 16/12/2026 : étapes 1–5 faites — agents déployés (voir ci-dessus) ; env `AGENT_SPAM_ID` /
-  `AGENT_CLASSIFICATION_ID` renseignées dans Studio (module worker) ; `ServiceAgentsProd` implémenté
-  en TDD (9 tests) et branché dans `_construire_deps` ; suite CI **133 passed**, pyflakes OK.
-  Reste : push + `mistral deploy` + dry-run réel (étape 6, débloque TSK28).
+- 16/12/2026 : étapes 1–6 faites côté agent — agents déployés, env renseignées, `ServiceAgentsProd`
+  branché (133 tests passed), push `7a553f7` + `mistral deploy` OK (worker actif sur le commit).
+  Reste : dry-run réel lancé par l'utilisateur depuis l'UI (débloque TSK28).
 - 16/12/2026 : étape 1 faite — sous-projet `agents/` rendu autonome (contracts + agents_def
   déplacés dedans, config embarquée, Dockerfile autonome, CI/AGENTS.md à jour, 124 tests passed),
   entrypoint `spam:agent` puis `classification:agent`, deux `agents deploy` réussis depuis le
