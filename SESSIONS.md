@@ -1741,3 +1741,18 @@ connecteur gmail **bloque > 300 s** → le workflow de session de l'agent démar
 l'autorisation OAuth du connecteur gmail pour l'agent (pas de consentement au niveau agent).
 Piste : Studio → Managed Agents → sessions de `spam`/`classification` : chercher une session en
 attente d'autorisation (auth_url) et la valider. Suite CI : 137 passed.
+
+---
+
+## Séance du 16/12/2026 (6) — TSK30 : agents v2 non-hardened, anciens déploiements non supprimables
+
+- Agents redéployés non-hardened sous nouveaux noms (déploiements hardened créés par CLI non
+  supprimables : 409 « not a managed deployment » même sans pins — limitation produit) :
+  `spam-v2` = `01a28013-2f5c-761e-badf-89d16913967e`, `classification-v2` =
+  `01a28010-802f-76a3-9256-62c7a1465bc2`. Rollout unhealthy faute de pin SA runtime sur les
+  nouveaux déploiements (à ajouter dans Studio). Agents spam/classification utilisent désormais
+  le credential gmail partagé via `AGENT_GMAIL_CREDENTIAL` (`agents/spam.py`, `classification.py`,
+  commit `8fb1e7c`).
+- Constaté : tous les déploiements (dont le worker de l'app) passés inactifs (0 worker) — à
+  redémarrer avant le prochain dry-run.
+- Suite CI : 140 passed. Commits poussés : `8fb1e7c`, `0027b12`, `ab03e22`.
