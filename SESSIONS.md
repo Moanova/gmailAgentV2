@@ -1769,3 +1769,15 @@ POST /v2/agents/sessions depuis le worker. Test bac à sable vers `spam-v2`
 créé comme secret workspace (valeur non relisable, versionnable seulement).
 Prochaine étape : redéployer le worker (dernière révision) + relancer ; si le 502 persiste,
 rapport au support Mistral avec l'execution_id.
+
+---
+
+## Séance du 16/12/2026 (8) — Clôture : TSK30 bloquée (B7), agent de l'app = reliquat
+
+Fin de séance à la demande de l'utilisateur : prochaine séance consacrée à l'appropriation du
+projet. TSK30 reste en « En cours », blocage consigné dans BLOCKERS.md (B7). Constats :
+`apps/agent` (déploiement `github-moanova-gmailagentv2-agent`, arrêté) est un reliquat du
+scaffolding, non référencé par le code métier — à retirer proprement ou laisser arrêté.
+État : worker app actif sur `f2bfd8e` ; agents `spam-v2`/`classification-v2` actifs avec pins ;
+secrets `AGENT_*_ID` = IDs v2 confirmés. Kanban : TSK30 seule en « En cours », 28 tâches en
+« En revue », TSK01 terminée. Suite CI : 140 passed.
