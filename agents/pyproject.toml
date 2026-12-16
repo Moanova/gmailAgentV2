@@ -22,4 +22,4 @@ contracts = { path = "contracts", editable = true }
 exclude = ["agents_def", "contracts"]
 
 [tool.mistralai.agents]
-entrypoint = "spam:agent"
+entrypoint = "classification:agent"
