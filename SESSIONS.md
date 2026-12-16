@@ -1756,3 +1756,16 @@ attente d'autorisation (auth_url) et la valider. Suite CI : 137 passed.
 - Constaté : tous les déploiements (dont le worker de l'app) passés inactifs (0 worker) — à
   redémarrer avant le prochain dry-run.
 - Suite CI : 140 passed. Commits poussés : `8fb1e7c`, `0027b12`, `ab03e22`.
+
+---
+
+## Séance du 16/12/2026 (7) — TSK30 : 502 persistant côté worker, agent v2 OK depuis bac à sable
+
+Dernier dry-run (`de1f0eca…`, 18:59) : toujours 502 « Workflow start failed » au
+POST /v2/agents/sessions depuis le worker. Test bac à sable vers `spam-v2`
+(`01a28013-…`) : start_session OK → l'agent v2 est sain. Worker actif mais sur révision
+`789b93f` (commits `8fb1e7c`+ non déployés côté worker). Secrets `agent_spam_id` /
+`agent_classification_id` recréés (valeurs v2 à confirmer). Note : `AGENT_GMAIL_CREDENTIAL`
+créé comme secret workspace (valeur non relisable, versionnable seulement).
+Prochaine étape : redéployer le worker (dernière révision) + relancer ; si le 502 persiste,
+rapport au support Mistral avec l'execution_id.
