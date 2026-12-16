@@ -25,3 +25,4 @@ le nouvel environnement (mocks connecteur/agents, dry-run, rejets C1–C6, inter
 
 - 15/12/2026 : À faire → **En cours** → rédigé. Commit **local** (push uniquement sur
   instruction explicite de l'utilisateur).
+- 16/12/2026 : **En cours → En revue** (rattrapage kanban : tâche implémentée et testée, en attente de validation utilisateur).

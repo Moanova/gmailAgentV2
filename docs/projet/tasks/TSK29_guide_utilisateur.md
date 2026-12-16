@@ -23,3 +23,4 @@ unitaires — quelques paragraphes dans le README.
 ## Historique
 
 - 15/12/2026 : créée et rédigée en une fois (documentation seule, aucun code). Commit local.
+- 16/12/2026 : **En cours → En revue** (rattrapage kanban : tâche implémentée et testée, en attente de validation utilisateur).

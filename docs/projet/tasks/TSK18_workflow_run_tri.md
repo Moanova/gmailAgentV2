@@ -27,3 +27,4 @@ final) ; rejets → `echec_technique` journalisé ; input normalisé `{ mode, ru
 ## Historique
 
 - 15/12/2026 : À faire → **En cours**.
+- 16/12/2026 : **En cours → En revue** (rattrapage kanban : tâche implémentée et testée, en attente de validation utilisateur).

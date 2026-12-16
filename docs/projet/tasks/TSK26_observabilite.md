@@ -30,3 +30,4 @@ run exposées via l'API (D5/D12) ; rétention traces 30 j (natif Studio).
 
 - 15/12/2026 : À faire → **En cours** → implémentation TDD terminée. Commit **local uniquement**
   (push de fin de phase 9 sur instruction utilisateur).
+- 16/12/2026 : **En cours → En revue** (rattrapage kanban : tâche implémentée et testée, en attente de validation utilisateur).
