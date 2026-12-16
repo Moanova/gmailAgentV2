@@ -49,7 +49,7 @@ async def activite_run_tri(input: dict[str, Any]) -> dict[str, Any]:
     return rapport.model_dump(mode="json")
 
 
-@workflows.workflow.define(name="run-tri")
+@workflows.workflow.define(name="run-tri", on_behalf_of=True)
 class RunTriWorkflow:
     @workflows.workflow.entrypoint
     async def run(self, input: RunTriInput) -> dict[str, Any]:
