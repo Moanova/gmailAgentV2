@@ -5,6 +5,7 @@ translated to ErreurTemporaire (retry is handled by AppelsAgents); the session i
 finish by the caller."""
 
 import asyncio
+import contextvars
 import inspect
 import os
 from collections.abc import Callable
@@ -54,11 +55,13 @@ def _charger_agent(agent_id: str) -> Any:
 def _run_sync(awaitable: Any) -> Any:
     """Run an SDK coroutine from sync code (the run orchestration is sync; the activity's
     event loop must not be blocked, so the coroutine runs in its own loop in a short-lived
-    thread). Non-awaitables (test fakes) are returned as-is."""
+    thread). The current context is copied so workflow contextvars (OBO identity) survive the
+    thread hop. Non-awaitables (test fakes) are returned as-is."""
     if not inspect.isawaitable(awaitable):
         return awaitable
+    ctx = contextvars.copy_context()
     with ThreadPoolExecutor(max_workers=1) as ex:
-        return ex.submit(asyncio.run, awaitable).result()
+        return ex.submit(lambda: ctx.run(asyncio.run, awaitable)).result()
 
 
 class _SessionProd:

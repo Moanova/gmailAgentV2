@@ -158,6 +158,20 @@ def test_chargeur_prefere_client_workflow(monkeypatch: pytest.MonkeyPatch) -> No
     assert appels == [{"agent_id": "id-spam", "client": "client-obo"}]
 
 
+def test_run_sync_propage_les_contextvars() -> None:
+    import contextvars
+
+    from worker.service_agents import _run_sync
+
+    var = contextvars.ContextVar("var", default="defaut")
+    var.set("obo-user")
+
+    async def lire():
+        return var.get()
+
+    assert _run_sync(lire()) == "obo-user"
+
+
 def test_chargeur_repli_cle_api_hors_workflow(monkeypatch: pytest.MonkeyPatch, tmp_path) -> None:
     import worker.service_agents as sa
 
