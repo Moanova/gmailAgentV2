@@ -41,7 +41,7 @@ class FauxHandle:
         self.session = session
         self.sessions_creees = 0
 
-    async def create_session(self) -> FauxSessionSDK:
+    async def start_session(self) -> FauxSessionSDK:
         self.sessions_creees += 1
         return self.session
 

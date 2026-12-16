@@ -73,7 +73,7 @@ class ServiceAgentsProd:
         if agent not in self._ids:
             raise ValueError(f"agent inconnu: {agent}")
         handle = self._chargeur(self._ids[agent])
-        return _SessionProd(_run_sync(handle.create_session()))
+        return _SessionProd(_run_sync(handle.start_session()))
 
 
 def service_agents_prod_depuis_env(
