@@ -1713,3 +1713,19 @@ Push `39fef7d` + `7a553f7` sur `origin/dev` (feu vert utilisateur) puis `mistral
 worker `github-moanova-gmailagentv2-worker` actif sur le commit `7a553f7`, agents managés
 `spam` (`01a27f4d-…`) et `classification` (`01a27f4f-…`) toujours live (1 worker chacun).
 Reste : dry-run réel lancé depuis l'UI du projet par l'utilisateur (TSK28).
+
+---
+
+## Séance du 16/12/2026 (4) — TSK30 recette dry-run : correctifs SDK agents, blocage connecteur
+
+### Diagnostic
+
+Dry-run `run-tri` en prod, itérations : (1) `MISTRAL_API_KEY` manquante côté worker → lu via
+`MISTRAL_SA_TOKEN_PATH` (nom réservé sur worker hardened) et passée explicitement au SDK
+(`6f0ee90`) ; (2) `Session.run/cancel/create_session` sont async → pont sync via thread dédié
+(`bb75ade`) ; (3) `create_session` deprecated → `start_session()` (`7802622`, déployé).
+Test direct depuis le bac à sable : `start_session` + `run` + `cancel` vers l'agent `spam` OK
+(réponse JSON strict conforme). Depuis le worker hardened : 502 « Workflow start failed » au
+POST /v2/agents/sessions — le workflow de session de l'agent ne démarre pas, cause probable :
+connecteur Gmail non rattaché aux agents déployés (étape 8, action Studio utilisateur).
+Suite CI : 135 passed. Commits poussés : `6f0ee90`, `bb75ade`, `ab090e6`, `7802622`.
