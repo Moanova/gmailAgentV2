@@ -1676,3 +1676,31 @@ TSK30 étape 1 terminée (agents live). Reste : étape 8 (utilisateur : confirme
 connecteur Gmail aux deux agents dans Studio), puis étapes 2–6 (env IDs, TDD `ServiceAgents`,
 branchement `_construire_deps`, push + `mistral deploy` + dry-run réel TSK28). Fiche TSK30 et
 SESSIONS.md commités localement.
+
+---
+
+## Séance du 16/12/2026 (2) — TSK30 étapes 2–5 : ServiceAgents prod (TDD) branché
+
+### Contexte
+
+Étape 1 faite (agents `spam`/`classification` déployés et live). L'utilisateur a renseigné
+`AGENT_SPAM_ID` / `AGENT_CLASSIFICATION_ID` dans Studio (module worker).
+
+### Actions réalisées
+
+- **TDD** : `apps/worker/tests/test_service_agents_prod.py` (9 tests) — fake SDK agents
+  (`Agent.load_from(agent_id=...)`, `create_session`, `run` → texte du tour, `cancel`), mapping
+  nom → agent id lu depuis env, traduction 429/5xx en `ErreurTemporaire` (retry géré par
+  `AppelsAgents`), 4xx relancé tel quel.
+- Implémentation : `apps/worker/src/worker/service_agents.py` (`ServiceAgentsProd`,
+  `service_agents_prod_depuis_env`), env `packages/py/env/src/env/managed_agents.py`
+  (`AGENT_SPAM_ID`, `AGENT_CLASSIFICATION_ID`), dépendance `mistralai-agents>=1.1` ajoutée au
+  worker + `uv.lock` régénéré, branchement dans `_construire_deps` (`run_tri.py` : `service=None`
+  → `service_agents_prod_depuis_env()`).
+- Vérifications : compileall OK, pyflakes OK, suite CI **133 passed**.
+- Fiche TSK30 : étapes 2–5 cochées. Commit local (push sur instruction, étape 6).
+
+### État en fin de séance
+
+TSK30 étapes 1–5 terminées. Reste étape 6 : push + `mistral deploy` (redémarrage du worker pour
+prendre les env en compte) + relance du dry-run réel (débloque la recette TSK28).

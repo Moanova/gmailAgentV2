@@ -29,12 +29,15 @@ via des sessions one-shot annulées en fin de run (TSK17).
   16/12/2026 via `mistral agents deploy .` depuis `agents/` (monorepo, working directory
   `agents/`) ; IDs : spam `01a27f4d-df08-7281-8cae-df31ea48076a`, classification
   `01a27f4f-4092-74b0-a483-3739826268bc`
-- [ ] Variables d'env des identifiants d'agents (Secrets/env du worker)
-- [ ] **TDD** : tests du `ServiceAgents` de prod (fake client SDK : création session, run,
-  cancel ; mapping nom d'agent → agent_id)
-- [ ] Implémentation `ServiceAgents` prod dans le worker (sessions one-shot via l'API Agents,
-  cancel en `finally` — cf. `agents_client.executer_synthese`)
-- [ ] `_construire_deps` branche le vrai service
+- [x] Variables d'env des identifiants d'agents — renseignées dans Studio (module worker) le
+  16/12/2026 : `AGENT_SPAM_ID`, `AGENT_CLASSIFICATION_ID` ; lues via `env/managed_agents.py`
+- [x] **TDD** : 9 tests (`apps/worker/tests/test_service_agents_prod.py`) — fake SDK (load par id,
+  create_session, run → texte, cancel), mapping nom → agent_id depuis env, 429/5xx →
+  `ErreurTemporaire`, 4xx relancé tel quel
+- [x] Implémentation `ServiceAgents` prod : `worker/service_agents.py` (`ServiceAgentsProd`,
+  sessions one-shot via `mistralai.agents` `Agent.load_from(agent_id=...)`, cancel en `finally`
+  côté `agents_client.executer_synthese`) ; dépendance `mistralai-agents>=1.1` ajoutée au worker
+- [x] `_construire_deps` branche le vrai service (`service_agents_prod_depuis_env()`)
 - [ ] Push + `mistral deploy` + relance du dry-run réel (TSK28)
 
 ## Répartition
@@ -46,6 +49,10 @@ via des sessions one-shot annulées en fin de run (TSK17).
 
 ## Historique
 
+- 16/12/2026 : étapes 1–5 faites — agents déployés (voir ci-dessus) ; env `AGENT_SPAM_ID` /
+  `AGENT_CLASSIFICATION_ID` renseignées dans Studio (module worker) ; `ServiceAgentsProd` implémenté
+  en TDD (9 tests) et branché dans `_construire_deps` ; suite CI **133 passed**, pyflakes OK.
+  Reste : push + `mistral deploy` + dry-run réel (étape 6, débloque TSK28).
 - 16/12/2026 : étape 1 faite — sous-projet `agents/` rendu autonome (contracts + agents_def
   déplacés dedans, config embarquée, Dockerfile autonome, CI/AGENTS.md à jour, 124 tests passed),
   entrypoint `spam:agent` puis `classification:agent`, deux `agents deploy` réussis depuis le

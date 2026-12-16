@@ -24,11 +24,12 @@ def _construire_deps(run_id: str, mode: str):
     from labels import ResolveurLibelles
     from worker.agents_client import AppelsAgents
     from worker.run_tri import DependancesRun
+    from worker.service_agents import service_agents_prod_depuis_env
     from worker.tools import OutilsGmail
 
     return DependancesRun(
         outils=OutilsGmail(connecteur=None, mode=mode, run_id=run_id),
-        appels=AppelsAgents(service=None),
+        appels=AppelsAgents(service=service_agents_prod_depuis_env()),
         session=prod_session(),
         resolveur=ResolveurLibelles({}, None, run_id=run_id),
     )
