@@ -4,8 +4,11 @@ mapping comes from env (AGENT_SPAM_ID / AGENT_CLASSIFICATION_ID, worker module).
 translated to ErreurTemporaire (retry is handled by AppelsAgents); the session is cancelled on
 finish by the caller."""
 
+import asyncio
+import inspect
 import os
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
@@ -29,13 +32,23 @@ def _charger_agent(agent_id: str) -> Any:
     return sdk_agents.Agent.load_from(agent_id=agent_id, api_key=_cle_api())
 
 
+def _run_sync(awaitable: Any) -> Any:
+    """Run an SDK coroutine from sync code (the run orchestration is sync; the activity's
+    event loop must not be blocked, so the coroutine runs in its own loop in a short-lived
+    thread). Non-awaitables (test fakes) are returned as-is."""
+    if not inspect.isawaitable(awaitable):
+        return awaitable
+    with ThreadPoolExecutor(max_workers=1) as ex:
+        return ex.submit(asyncio.run, awaitable).result()
+
+
 class _SessionProd:
     def __init__(self, session: Any) -> None:
         self._session = session
 
     def run(self, entree: str) -> str:
         try:
-            tour = self._session.run(entree)
+            tour = _run_sync(self._session.run(entree))
         except APIStatusError as e:
             if e.status_code == 429 or e.status_code >= 500:
                 raise ErreurTemporaire(f"HTTP {e.status_code} agents API") from e
@@ -46,7 +59,7 @@ class _SessionProd:
         return texte
 
     def cancel(self) -> None:
-        self._session.cancel()
+        _run_sync(self._session.cancel())
 
 
 class ServiceAgentsProd:

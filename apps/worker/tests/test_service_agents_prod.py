@@ -18,19 +18,21 @@ class FauxTour:
 
 
 class FauxSessionSDK:
+    """Async fake, like the real SDK (Session.run / Session.cancel are coroutines)."""
+
     def __init__(self, reponse: str = "", erreur: Exception | None = None) -> None:
         self.reponse = reponse
         self.erreur = erreur
         self.annulee = False
         self.entrees: list[str] = []
 
-    def run(self, entree: str):
+    async def run(self, entree: str):
         self.entrees.append(entree)
         if self.erreur is not None:
             raise self.erreur
         return FauxTour(self.reponse)
 
-    def cancel(self) -> None:
+    async def cancel(self) -> None:
         self.annulee = True
 
 
