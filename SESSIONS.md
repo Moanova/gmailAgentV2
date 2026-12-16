@@ -1626,3 +1626,53 @@ confirmation du rattachement du connecteur Gmail aux agents déployés.
 Commits locaux poussés. **Prochaine séance** : TSK30 — déployer le projet `agents/` (clone
 standalone, feu vert utilisateur requis), implémenter le `ServiceAgents` prod (TDD), puis
 relancer le dry-run réel (TSK28).
+
+---
+
+## Séance du 16/12/2026 — Kanban à jour + TSK30 étape 1 : agents managés déployés
+
+### Contexte
+
+Vérification du kanban demandée : 16 tâches implémentées+testées étaient restées en « En cours ».
+Correction des descriptions TSK16/TSK30 (déploiement agents en monorepo, aucun second dépôt
+GitHub — doc Mistral « Deploy your agent » : « The project is inside a repository you already
+have, such as a monorepo »). Puis étape 1 de TSK30 (déploiement des agents managés).
+
+### Actions réalisées
+
+- Kanban : 16 tâches (TSK06–TSK09, TSK13, TSK18–TSK27, TSK29) passées en « En revue », historiques
+  des fiches mises à jour ; TSK30 seule en « En cours ». Commit `50dd17e` (local).
+- TSK30 étape 1 : le sous-projet `agents/` a été rendu autonome car `agents deploy` build le
+  working directory `agents/` seul (vérifié : `uv sync --frozen` échoue hors du repo à cause des
+  path deps externes) — `packages/py/contracts` → `agents/contracts` (reste membre du workspace
+  racine), `packages/py/agents_def` → `agents/agents_def`, `config/` embarqué en copie
+  (`agents/config/`, test de synchro `tests/test_agents_config_sync.py`), Dockerfile autonome,
+  `.python-version` 3.12, entrypoint `[tool.mistralai.agents]`. CI/AGENTS.md/plan_tests : chemins
+  de tests mis à jour, `compileall` élargi à `agents`. Suite CI : **124 passed**, pyflakes OK.
+  Commits poussés sur `dev` : `0b65be4`, `d18c1a0`, `316a181`, `19f34ec` (feu vert étape 1).
+- Déploiement (depuis un clone `/tmp/agents-clone` avec `mistral.json` masqué localement, CWD
+  `agents/`, `mistral agents deploy . --yes`) : **spam** `01a27f4d-df08-7281-8cae-df31ea48076a`
+  live en 11 s, **classification** `01a27f4f-4092-74b0-a483-3739826268bc` live en 1 m08 s
+  (vérifié `agents list` : running ; MCP `get_agent` : rollout succeeded). Repository
+  https://github.com/Moanova/gmailAgentV2, working directory `agents`.
+- Fiches TSK16/TSK30 corrigées (monorepo, pas de second dépôt), fiche TSK30 : étape 1 cochée.
+
+### Décisions clés
+
+| # | Décision | Justification |
+| --- | --- | --- |
+| D1 | Pas de second dépôt GitHub : déploiement agents en monorepo (`agents deploy .` depuis `agents/`) | Doc Mistral « Deploy your agent » (monorepo supporté) ; confirmé par le deploy (working directory `agents`) |
+| D2 | `agents/` rendu autonome (contracts + agents_def + config embarqués) | Le build Docker du working directory `agents/` seul exige un projet sans path deps externes (échec uv sync sinon) |
+| D3 | Copie embarquée `agents/config/` + test de synchro avec `config/` | Le seed de l'app lit `config/` à la racine ; l'agent lit la copie embarquée |
+
+### Blocages
+
+Aucun. Note : l'entrypoint `agents/pyproject.toml` est positionné sur `classification:agent`
+(dernier deploy) — remettre `spam:agent` pour redéployer spam.
+
+### État en fin de séance
+
+TSK30 étape 1 terminée (agents live). Reste : étape 8 (utilisateur : confirmer le rattachement du
+connecteur Gmail aux deux agents dans Studio), puis étapes 2–6 (env IDs, TDD `ServiceAgents`,
+branchement `_construire_deps`, push + `mistral deploy` + dry-run réel TSK28). Fiche TSK30 et
+SESSIONS.md commités localement.
