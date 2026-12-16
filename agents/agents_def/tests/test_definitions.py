@@ -5,7 +5,7 @@ from pathlib import Path
 
 from agents_def import definir_agents, lister_agents
 
-CONFIG = Path(__file__).resolve().parents[4] / "config"
+CONFIG = Path(__file__).resolve().parents[2] / "config"
 ALLOW_LIST = {"search_threads", "get_thread", "get_message", "label_message", "list_labels"}
 
 

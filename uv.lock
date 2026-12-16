@@ -27,7 +27,6 @@ mistralai-capabilities-feature-observability = false
 [manifest]
 members = [
     "agent",
-    "agents-def",
     "api-app",
     "app-workspace",
     "cli",
@@ -83,7 +82,7 @@ dev = [
 [[package]]
 name = "agents-def"
 version = "0.1.0"
-source = { editable = "packages/py/agents_def" }
+source = { editable = "agents/agents_def" }
 dependencies = [
     { name = "contracts" },
     { name = "mistralai" },
@@ -92,7 +91,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "contracts", editable = "packages/py/contracts" },
+    { name = "contracts", editable = "agents/contracts" },
     { name = "mistralai", specifier = ">=3.6" },
     { name = "pyyaml", specifier = ">=6" },
 ]
@@ -203,6 +202,7 @@ dependencies = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "agents-def" },
     { name = "pyflakes" },
     { name = "pytest" },
     { name = "pytest-asyncio" },
@@ -220,6 +220,7 @@ requires-dist = [
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "agents-def", editable = "agents/agents_def" },
     { name = "pyflakes", specifier = ">=3" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-asyncio", specifier = ">=0.25" },
@@ -549,7 +550,7 @@ wheels = [
 [[package]]
 name = "contracts"
 version = "0.1.0"
-source = { editable = "packages/py/contracts" }
+source = { editable = "agents/contracts" }
 dependencies = [
     { name = "pydantic" },
 ]
@@ -2685,7 +2686,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "contracts", editable = "packages/py/contracts" },
+    { name = "contracts", editable = "agents/contracts" },
     { name = "pydantic", specifier = ">=2.14" },
 ]
 
@@ -2840,7 +2841,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "contracts", editable = "packages/py/contracts" },
+    { name = "contracts", editable = "agents/contracts" },
     { name = "env", editable = "packages/py/env" },
     { name = "mistralai", specifier = ">=3.6.0" },
     { name = "mistralai-workflows", extras = ["mistralai"], specifier = ">=3.17.1,<4.0.0" },

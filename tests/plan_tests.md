@@ -24,7 +24,7 @@ packages hors CI ; front : 54/62 `bun test` (8 échecs préexistants du scaffold
 
 | Commande | Résultat |
 | --- | --- |
-| `uv run --all-packages --locked --no-sync python -m pytest tests apps/api/tests apps/worker/tests packages/py/contracts/tests packages/py/validation/tests packages/py/db/tests/test_app_seed.py packages/py/labels/tests packages/py/agents_def/tests -q --ignore=apps/api/tests/test_metrics.py` | **118 passed** |
+| `uv run --all-packages --locked --no-sync python -m pytest tests apps/api/tests apps/worker/tests agents/contracts/tests packages/py/validation/tests packages/py/db/tests/test_app_seed.py packages/py/labels/tests agents/agents_def/tests -q --ignore=apps/api/tests/test_metrics.py` | **118 passed** |
 | idem + `packages/py/cli/tests packages/py/env/tests packages/py/utils/tests apps/agent/tests` | **177 passed** |
 | `python -m pyflakes apps/api/src apps/worker/src` | OK |
 | `cd apps/web && bun test` | 54 pass / 8 fail / 1 erreur sur 62 — **échecs préexistants du scaffolding** (`root-screens.test.tsx`, `test/setup.test.tsx`, vérifiés indépendants du code métier) ; `src/runs` + `src/admin` : 12/12 OK |
@@ -48,11 +48,11 @@ collecteur OTLP local, hors périmètre de la CI GitHub Actions.
 | `apps/worker/tests/test_agents_client.py` | 4 | sessions one-shot + cancel en `finally`, retry 3x backoff+jitter sur 429/5xx | TSK17 |
 | `apps/worker/tests/test_purge.py` | 4 | purge checkpoints/rapports hors rétention (agrégats conservés), historique config, workflow `purge` | TSK25 |
 | `apps/worker/tests/test_graceful_shutdown.py` + `test_repeated_stop_signals.py` | 4 | arrêt propre du worker (SIGTERM/SIGINT) | TSK24 |
-| `packages/py/contracts/tests/` | 14 | modèles Pydantic stricts, enveloppe `meta`, schémas JSON dynamiques, `SyntheseEtape`, `RapportFinal` | TSK08, TSK09 |
+| `agents/contracts/tests/` | 14 | modèles Pydantic stricts, enveloppe `meta`, schémas JSON dynamiques, `SyntheseEtape`, `RapportFinal` | TSK08, TSK09 |
 | `packages/py/validation/tests/test_validation.py` | 17 | `extraire_json`, `valider_synthese` C1–C6, NFC, empreintes SHA-256, recalcul C6 | TSK10 |
 | `packages/py/labels/tests/test_resolveur.py` | 7 | résolution clé → labelId, cache par run, création si absent, NFC | TSK12 |
 | `packages/py/db/tests/test_app_seed.py` | 6 | schéma Postgres (7 tables), migration, seed idempotent depuis `config/*.yaml` | TSK11 |
-| `packages/py/agents_def/tests/test_definitions.py` | 5 | définitions agents (prompts, schéma strict, enums dynamiques) | TSK16 |
+| `agents/agents_def/tests/test_definitions.py` | 5 | définitions agents (prompts, schéma strict, enums dynamiques) | TSK16 |
 
 Hors périmètre CI mais exécutés : `packages/py/cli/tests` (6), `packages/py/env/tests` (5),
 `packages/py/utils/tests` (25, dont clients Mistral et redaction `dedicated`/`global`),

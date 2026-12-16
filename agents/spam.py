@@ -5,7 +5,7 @@ from pathlib import Path
 import mistralai.agents as agents
 from agents_def import lister_agents
 
-_CONFIG = Path(__file__).resolve().parent.parent / "config"
+_CONFIG = Path(__file__).resolve().parent / "config"
 _DEF = lister_agents(_CONFIG)["spam"]
 
 agent = agents.Agent(

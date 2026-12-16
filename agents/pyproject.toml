@@ -4,15 +4,22 @@ version = "0.1.0"
 requires-python = ">=3.12,<3.15"
 dependencies = [
     "agents-def",
+    "contracts",
     "mistralai>=3.6",
     "mistralai-agents>=1.1",
 ]
 
 [tool.uv.sources]
-agents-def = { path = "../packages/py/agents_def", editable = true }
+agents-def = { path = "agents_def", editable = true }
+contracts = { path = "contracts", editable = true }
 
 [tool.uv.workspace]
-# standalone agent project: not a member of the root workspace
+# standalone agent project: not a member of the root workspace. The project must build alone
+# (`mistral agents deploy` builds the `agents/` working directory), so `agents_def` and
+# `contracts` live inside it as path dependencies; they are excluded from this workspace so uv
+# treats them as external path packages, while `agents/contracts` is a member of the root
+# workspace for the app modules.
+exclude = ["agents_def", "contracts"]
 
 [tool.mistralai.agents]
 entrypoint = "spam:agent"

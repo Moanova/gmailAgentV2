@@ -58,6 +58,8 @@ required-environments = [
 contracts = { workspace = true }
 validation = { workspace = true }
 labels = { workspace = true }
+# path dependency (not a workspace member) so the root env can run the agents_def tests
+agents-def = { path = "agents/agents_def", editable = true }
 
 # Globs, not an enumeration, so the member set follows capability selection with no hand-editing. A
 # capability's published `package/py` toolkit is not a member: the CLI wires selected toolkits into
@@ -70,6 +72,9 @@ members = [
     "apps/api",
     "apps/worker",
     "packages/py/*",
+    # `contracts` lives inside the standalone agent project so that `agents/` builds alone
+    # (agents deploy builds the `agents/` working directory); it stays an app workspace member.
+    "agents/contracts",
 ]
 # `apps/web` is the only non-Python app matched by `apps/*`.
 exclude = ["apps/web"]
@@ -87,6 +92,7 @@ dev = [
     "pytest>=8",
     "pyflakes>=3",
     "pytest-asyncio>=0.25",
+    "agents-def",
 ]
 
 [tool.pytest.ini_options]

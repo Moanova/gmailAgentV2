@@ -1,0 +1,6 @@
+# Settings initiaux embarqués (seed, D13). Ajustables à chaud via l'UI admin (table settings).
+settings:
+  retention_runs_jours:
+    valeur: 90
+    type: int
+    description: "Rétention des checkpoints/rapports détaillés des runs terminés (purge D14)"
