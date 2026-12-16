@@ -13,3 +13,6 @@ agents-def = { path = "../packages/py/agents_def", editable = true }
 
 [tool.uv.workspace]
 # standalone agent project: not a member of the root workspace
+
+[tool.mistralai.agents]
+entrypoint = "spam:agent"
