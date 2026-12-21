@@ -1781,3 +1781,53 @@ scaffolding, non référencé par le code métier — à retirer proprement ou l
 État : worker app actif sur `f2bfd8e` ; agents `spam-v2`/`classification-v2` actifs avec pins ;
 secrets `AGENT_*_ID` = IDs v2 confirmés. Kanban : TSK30 seule en « En cours », 28 tâches en
 « En revue », TSK01 terminée. Suite CI : 140 passed.
+
+---
+
+## Séance du 21/12/2026 — Appropriation de la base de code + nettoyage + redéploiement
+
+Séance de questions/réponses (appropriation) : arborescence du dépôt, workspaces uv et
+`pyproject.toml` par package, *src layout* et `importlib.resources` pour les prompts, modules
+Studio (`mistral.json`) vs packages Python, Docker/conteneurs (un par module `app`, `postgres`
+managé), uv (`uv venv`/`uv sync`/`uv.lock`, `.venv`, `pyvenv.cfg`, `.pth`), `sys.path`, worker
+(découverte des workflows au démarrage, processus permanent, arrêt gracieux SIGTERM), exécution
+globale (web → api → worker → agents managés → Gmail, état partagé dans Postgres), UI en *pull*
+sur l'API (pas de polling/push : rafraîchissement manuel en l'état), secrets (Secrets Manager
+workspace, `secret:workspace:<nom>`, `AGENT_GMAIL_CREDENTIAL` = nom du credential gmail partagé,
+tokens OAuth Google stockés côté plateforme), auth worker (token SA via `MISTRAL_SA_TOKEN_PATH`,
+repli `MISTRAL_API_KEY`, `on_behalf_of` pour l'identité du caller).
+
+### Actions réalisées
+
+- Kanban : **TSK31** ajoutée en « À faire » (phase 8, dépend de #TSK22) — rafraîchissement
+  automatique (polling) des pages `/runs/` et `/runs/<id>` tant qu'un run est `en_cours`.
+- Nettoyage : retrait complet du reliquat de scaffolding **`apps/agent`** (16 fichiers : module
+  `agent` de `mistral.json`, `deploy/docker/Dockerfile.agent`, `main.py` racine,
+  `packages/py/env/src/env/agents.py`, membre workspace du `pyproject.toml`, refs
+  `tests/plan_tests.md`) — validé par l'utilisateur après explication (les vrais agents sont
+  les agents managés du sous-projet autonome `agents/`). Aucun reliquat v1 dans v2 (le `src/`
+  vide n'existe que dans l'ancien dépôt gmailAgent v1 et le poste local).
+- Commits poussés sur `dev` : `346089b` (retrait + TSK31), `42c1143` (`uv.lock` régénéré — le
+  premier deploy a échoué sur `Distribution not found: file:///app/apps/agent` tant que le lock
+  n'était pas régénéré).
+- Vérifications locales : `uv sync --locked --all-packages` OK, `compileall` OK, `pyflakes` OK,
+  **140 tests passés** (commande CI).
+- **Redéploiement effectué** (`mistral deploy`, CLI v0.25.0 par clé API) : ✔ web, ✔ api, ✔ worker
+  sur `42c1143` ; module `agent` plus déployé ; app URL
+  `https://2c9658e2-github-moanova-gmailage-b17053ee-41fe-46cd-b4-ee6cdcc9.apps.mistral.run`.
+  Avertissement non bloquant : `OTEL_METRICS_ENDPOINT` / `WORKFLOWS_BASE_URL` à renseigner dans
+  l'onglet Secrets de l'app Studio.
+
+### Blocages
+
+- **B7 inchangé** : `502 Workflow start failed` au `POST /v2/agents/sessions` depuis le worker
+  (dernière exécution en échec `ecd49b9a8a8b`). Le déploiement ne le résout pas : lancer un run
+  réel reste bloqué à l'ouverture de session agent.
+
+### Choix actés
+
+- Le bouton « Supprimer l'app » de Studio ne sera **pas** utilisé : irréversible, ne résout pas
+  B7, et le flux normal (push dev + `mistral deploy`) suffit ; vérification manuelle dans Studio
+  de l'ancien déploiement agent après deploy.
+- Prochaine séance : échange pédagogique sur l'authentification au lancement du workflow `run-tri`
+  (worker → sessions agents managés) avant tout debug de B7 / rapport support.
