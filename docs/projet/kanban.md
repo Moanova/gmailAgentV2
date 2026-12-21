@@ -26,6 +26,7 @@ sur Mistral Studio, voir [plan-macro.md](plan-macro.md)). Il est organisé en **
 # Tableau du kanban
 
 ## À faire
+TSK31
 
 ## En cours
 TSK30
@@ -262,3 +263,11 @@ Déployer les agents managés `spam`/`classification` (sous-projet `agents/` du 
 `ServiceAgents` de production du worker (sessions one-shot vers les agents déployés, cancel en fin
 de run, TDD), avec les identifiants des agents en variable d'env. Débloque le dry-run réel.
 Dépend de : #TSK16, #TSK17
+
+## TSK31 — Phase 8 : Frontend — rafraîchissement automatique de la supervision des runs
+Rafraîchissement périodique (polling) des pages `/runs/` et `/runs/<id>` tant qu'un run affiché est
+`en_cours` (ex. `refetchInterval` tanstack-query conditionnel au statut), afin que le statut et le
+rapport final apparaissent sans recharger manuellement la page ; arrêt du polling dès que tous les
+runs affichés sont terminés. Aucun push (websocket/SSE) : le worker n'est pas joignable en HTTP,
+l'UI lit l'état via l'API (`GET /api/runs…`, état persisté dans Postgres par le worker).
+Dépend de : #TSK22

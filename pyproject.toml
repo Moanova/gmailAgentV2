@@ -68,7 +68,6 @@ agents-def = { path = "agents/agents_def", editable = true }
 [tool.uv.workspace]
 members = [
     "apps/*",
-    "apps/agent",
     "apps/api",
     "apps/worker",
     "packages/py/*",
