@@ -26,7 +26,6 @@ mistralai-capabilities-feature-observability = false
 
 [manifest]
 members = [
-    "agent",
     "api-app",
     "app-workspace",
     "cli",
@@ -44,39 +43,6 @@ overrides = [
     { name = "opentelemetry-exporter-otlp-proto-http", specifier = "<1.46" },
     { name = "opentelemetry-instrumentation-httpx", specifier = "<0.67" },
     { name = "opentelemetry-sdk", specifier = "<1.46" },
-]
-
-[[package]]
-name = "agent"
-version = "0.1.0"
-source = { editable = "apps/agent" }
-dependencies = [
-    { name = "env" },
-    { name = "mistralai" },
-    { name = "mistralai-agents", extra = ["bashkit"] },
-    { name = "pydantic" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "pytest" },
-    { name = "pytest-asyncio" },
-    { name = "ty" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "env", editable = "packages/py/env" },
-    { name = "mistralai", specifier = ">=3.6.0" },
-    { name = "mistralai-agents", extras = ["bashkit"], specifier = "==1.1.3" },
-    { name = "pydantic", specifier = ">=2.14.1" },
-]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "pytest", specifier = ">=9.1.1" },
-    { name = "pytest-asyncio", specifier = ">=1.4.0" },
-    { name = "ty", specifier = ">=0.0.86" },
 ]
 
 [[package]]
@@ -299,22 +265,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/fe/90/66bac4268b50e1c8add4ee9a3173aaf978d211c882db059feaa3cb3d7f3b/authlib-1.9.11.tar.gz", hash = "sha256:be5949a75d1b6c561098f2d4c79bba58ccfd162efdf94848331378c75de99636", size = 184519, upload-time = "2026-12-02T15:18:09.582Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/fc/76/ed78e62e0a85214b7f951c68491125581d6eca945c868e78f7e08e6ef5f8/authlib-1.9.11-py2.py3-none-any.whl", hash = "sha256:d1948a155562ffe4090ff68f3475d1708f141fc3774ae7d45ccfb3fdaa8fa5b0", size = 267900, upload-time = "2026-12-02T15:18:08.333Z" },
-]
-
-[[package]]
-name = "bashkit"
-version = "0.19.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/d5/ea/38ce656694eda414822cb13d987e7fd968d5b47d0353054b7de3795da2a4/bashkit-0.19.0.tar.gz", hash = "sha256:7220345c3a935d001318b0ef3e33d213c7dcd40765bd6c8e9c6d2ef0604d67e5", size = 11055050, upload-time = "2026-10-15T21:18:57.061Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/62/4f/8e80457156be5e2c0876da25da83bcd959e1e81695fdcca9969f31ea8e25/bashkit-0.19.0-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:c6cb2bb91d28549d95e50f22f04c456f9c305c7c37076906d1b054346dfe997b", size = 16570326, upload-time = "2026-10-15T21:18:37.394Z" },
-    { url = "https://files.pythonhosted.org/packages/9f/85/ee5901ddc0a41c1f4f2a6ef6df2c1d9666956bdc24599ca2b49ac5f8acb9/bashkit-0.19.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:d4ced6bb65e8b681c0f617d76efce1e41d55017c9c05e882dbeb948d53dc7a1a", size = 15632270, upload-time = "2026-10-15T21:18:40.474Z" },
-    { url = "https://files.pythonhosted.org/packages/08/3c/c560f5b4f89da7801b33df98b2bbffddd5acf237d43330f5e2957b91571b/bashkit-0.19.0-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:8073ef77cef8ed2d566f43b5cfdc79b53c1edae9b868a07cdbedc1d9860a18df", size = 16363912, upload-time = "2026-10-15T21:18:42.848Z" },
-    { url = "https://files.pythonhosted.org/packages/2b/55/200c20eb641592efb5fb97882a191cfc2964ee6b3a2338299b8db1032b26/bashkit-0.19.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:b55d92ee687475378b19be15fb77b9fb8a354f9a457e94a08e228385d0b17d4b", size = 17285144, upload-time = "2026-10-15T21:18:46.034Z" },
-    { url = "https://files.pythonhosted.org/packages/fa/cc/cef30a4fee09fba9654af0fcb52dd36d5b49b4de78171c13a68dcf67226d/bashkit-0.19.0-cp39-abi3-musllinux_1_1_aarch64.whl", hash = "sha256:5bd0fc4cee3943a131063b2ba3865f37913cc2b3d1c6fa959d0cd76daf43f5da", size = 16488244, upload-time = "2026-10-15T21:18:48.415Z" },
-    { url = "https://files.pythonhosted.org/packages/9b/fe/565fa7571b1ef098584aebdf58ccb9357f69171ac850bad87eebdb81a081/bashkit-0.19.0-cp39-abi3-musllinux_1_1_x86_64.whl", hash = "sha256:a65b519516515aa232f65b6532dbcff0052bbb077c77d3ac6450e84ff8d613ec", size = 17580628, upload-time = "2026-10-15T21:18:50.794Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/f0/b0d401d107b7f87476413fe5bb8a60f01bb4872aa848e404000c30b221a0/bashkit-0.19.0-cp39-abi3-pyemscripten_2025_0_wasm32.whl", hash = "sha256:a2d700a489830159abc5c5dabbe87932ae6074406ebcc3b1b167760ed59f182d", size = 6497229, upload-time = "2026-10-15T21:18:52.823Z" },
-    { url = "https://files.pythonhosted.org/packages/fb/d8/3f25ac1349ee434f345706ef5d7dcbefc49e785423cbd8feb4f429087a2d/bashkit-0.19.0-cp39-abi3-win_amd64.whl", hash = "sha256:ab7829159246904c43a12171176a790f086de1dbc1782e0a88bbf8c7efb31b5e", size = 18276336, upload-time = "2026-10-15T21:18:54.807Z" },
 ]
 
 [[package]]
@@ -1343,11 +1293,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/9b/4e/b3046767dbeb0ba413197b85b94c8e6ab4b032f75536991ddcace63423e0/mistralai_agents-1.1.3.tar.gz", hash = "sha256:e620b5fe7c2c406b9544f5b6de33038315225b141e25263202cb7c98c48a50ed", size = 589610, upload-time = "2026-11-13T13:27:00.408Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/38/6a/38753650e8392c3752d56024ea2486ad8e795513b7a04acd26444968c57f/mistralai_agents-1.1.3-py3-none-any.whl", hash = "sha256:75c37e5aedb6c201bab9350d5ea88a83e5fac808523b5da7d4b9c610e839d899", size = 702885, upload-time = "2026-11-13T13:26:58.025Z" },
-]
-
-[package.optional-dependencies]
-bashkit = [
-    { name = "bashkit" },
 ]
 
 [[package]]
@@ -2506,31 +2451,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ee/9f/c5201d42a484c061e528825fc8e2d565f5abd50a4ced6fb7d29c4ec99b2b/truststore-0.10.5.tar.gz", hash = "sha256:30d36967ccaded5cbb38d602c433f53600036c79d502f4533a49b60a03bbefcd", size = 28091, upload-time = "2026-10-12T22:27:31.808Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl", hash = "sha256:9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c", size = 19017, upload-time = "2026-10-12T22:27:30.377Z" },
-]
-
-[[package]]
-name = "ty"
-version = "1.4.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/3a/3f/e5348491139b71df5383b220ab11980edecd9c833cd81c65bc964f46f5b7/ty-1.4.0.tar.gz", hash = "sha256:7e738ecdbb2de185d18b42d3ee615d8d9d3b2df321d2339d6f701516cc593731", size = 8626368, upload-time = "2026-12-10T21:26:22.35Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/85/8b/1dfa64dfd0eefa9c54861c54e7200a0953ad85ad0345f4f8d6499272dc25/ty-1.4.0-py3-none-linux_armv6l.whl", hash = "sha256:7420368c994fc20352eae0e3c6418d783361894385d1ab698b3ce8afcff43cc5", size = 16214296, upload-time = "2026-12-10T21:25:31.604Z" },
-    { url = "https://files.pythonhosted.org/packages/29/57/7ae29962a1e4b62502a15b238316b41bbbf858dbf28791781350520810f4/ty-1.4.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:793fe60125f2d2a34a9d5025754707ec60a3aac157f25b8675bcdbe2a042ff0a", size = 15659162, upload-time = "2026-12-10T21:25:35.574Z" },
-    { url = "https://files.pythonhosted.org/packages/18/be/461b4c7dec5061c2f05537c3436d6236d226b2071aa56d4b37800e916615/ty-1.4.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:549a23a7d8cb51d2fb373f620b1b12ac0233553b087e1edd346e43aae614cc1c", size = 15044406, upload-time = "2026-12-10T21:25:38.281Z" },
-    { url = "https://files.pythonhosted.org/packages/f6/5f/8458aad676b801e31a037c8ec4666f21d465482147b375a1101b26cd9c73/ty-1.4.0-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:bc24f3b492c864c1e65550e975145ce9d0a7c1cb6a171a79cefdbb9539b1fd48", size = 16038828, upload-time = "2026-12-10T21:25:41.294Z" },
-    { url = "https://files.pythonhosted.org/packages/a2/ca/0642e9e392eff00366533f9c3cb9248d213991c5f8e1fdf1e392aef26f5a/ty-1.4.0-py3-none-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:0789d2ebe355d6f999a067e338aca65ca848d8b2949564d58382ebefd7cd4a92", size = 15941632, upload-time = "2026-12-10T21:25:44.265Z" },
-    { url = "https://files.pythonhosted.org/packages/83/81/396a42f62a5182cb6d32e5da132a68f82d67e70dbc3101c7159424faf0f2/ty-1.4.0-py3-none-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:960eb952b55262b5f203c6703f1aaa929c7765cbab9e7d537aeb3da449c50cc2", size = 16924592, upload-time = "2026-12-10T21:25:47.269Z" },
-    { url = "https://files.pythonhosted.org/packages/42/fc/cddd1119a7f9e9583f40e4a2a5693196669b472cd42bfca9640135e8714b/ty-1.4.0-py3-none-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:70feebddb9b674d079cea35487502f763b479d0726d3a6dde5024b7c1ece5115", size = 17346535, upload-time = "2026-12-10T21:25:50.194Z" },
-    { url = "https://files.pythonhosted.org/packages/23/1e/e40bccb0c6e53fc6a194e25b73837e65761ca822c26f1982cd9b68cdfebc/ty-1.4.0-py3-none-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:059a248d203490e50cd75ab7753ae475d7b68b8aa0503c4c716b96e6416b4e55", size = 17145580, upload-time = "2026-12-10T21:25:52.988Z" },
-    { url = "https://files.pythonhosted.org/packages/5e/34/7539377e40d94c225b8214840656b85ac8070fa05e477024458cfff14037/ty-1.4.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:d5db51b0ca23f689e58617cdbe1fda5676208eb974f329f6bdc19e3a4fce9bef", size = 18807095, upload-time = "2026-12-10T21:25:56.072Z" },
-    { url = "https://files.pythonhosted.org/packages/6b/f0/edf6b64c9197312d73f274c8f8bf3a30cdefc7587f34906782c249142b7a/ty-1.4.0-py3-none-manylinux_2_31_riscv64.whl", hash = "sha256:66f4ecfe735ff078a49de0afc06736b9329e363ba7ae32d6b3e38c4de0eb437a", size = 16916033, upload-time = "2026-12-10T21:25:59.123Z" },
-    { url = "https://files.pythonhosted.org/packages/e7/e4/eb429b862a37eb3739d80319f737064e8eb91c3ec474d69f647c5723fa12/ty-1.4.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:5d014d593b227b1e9885e67350bbe8ea07ff88efa131e41d834ebf88c1def869", size = 15527759, upload-time = "2026-12-10T21:26:02.207Z" },
-    { url = "https://files.pythonhosted.org/packages/6e/79/b8c1e2cd545bc5d7e5a69b4d8b2ba663d94f28f7823b933082c7be7669d8/ty-1.4.0-py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:091f464d2d37fcfc33cf54a9517048a54f1253f61eaf28ff8ecba01143a4c93d", size = 15941908, upload-time = "2026-12-10T21:26:05.218Z" },
-    { url = "https://files.pythonhosted.org/packages/79/59/868348098df5fde280ee072c52772dea524088d76e3e72dba3a0549a4662/ty-1.4.0-py3-none-musllinux_1_2_i686.whl", hash = "sha256:114b67441480bd11679f90418ae4770064c0df210ad6f6068c2c8744738677e4", size = 16259098, upload-time = "2026-12-10T21:26:08.215Z" },
-    { url = "https://files.pythonhosted.org/packages/90/8e/bac94799c8551acd5260f81f664382d88db82d75e0244063ed10152013f3/ty-1.4.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:e5425d9fbe91924ad26e54269abc999dc0d5845261eeeba55f2bccaa1a7817b1", size = 16565218, upload-time = "2026-12-10T21:26:10.988Z" },
-    { url = "https://files.pythonhosted.org/packages/e2/e2/266e0f9993c9100fd248c96f647a983808cba0b0ad02395c699d1501683e/ty-1.4.0-py3-none-win32.whl", hash = "sha256:4be6c21963b38e69fe8b666b65e7283c277ecb81283175e5fa749c1d3bcdb332", size = 15040005, upload-time = "2026-12-10T21:26:13.797Z" },
-    { url = "https://files.pythonhosted.org/packages/b9/a6/9d8b3fd5e527deea38899a7bb829572cabe7913adc2e862191ce8a34706c/ty-1.4.0-py3-none-win_amd64.whl", hash = "sha256:9b76220237baf5e2b34034488838e41be98a8d4adce0471307aa891a9105fc57", size = 15936380, upload-time = "2026-12-10T21:26:16.855Z" },
-    { url = "https://files.pythonhosted.org/packages/9f/00/335b0771c82084da310b8095c8c29d6633106d844fbcef3ad5e192a81426/ty-1.4.0-py3-none-win_arm64.whl", hash = "sha256:21dff15538c9f3728e8f862daeeaa1d7cb3b4b0ab5b0f7514bbd6310bb71c9d4", size = 15164122, upload-time = "2026-12-10T21:26:19.77Z" },
 ]
 
 [[package]]
